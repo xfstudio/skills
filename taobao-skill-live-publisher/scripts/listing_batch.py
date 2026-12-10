@@ -4,6 +4,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -15,7 +16,12 @@ def read(path):return json.loads(Path(path).read_text())
 
 def fields(metadata):
     if not 0<len(metadata['description'])<45 or not 0<len(metadata['query'])<100:raise ValueError('Listing description/query exceeds reviewed platform limits')
-    result=[{'placeholder':'一句话简要描述你的技能','value':metadata['description']},{'placeholder':'商家调用技能后，可自动显示当前预置query的文案内容','value':metadata['query']}]
+    result=[]
+    if metadata.get('storeName') is not None:
+        # The store rejects a display name that another store skill already uses; a reviewed replacement goes in the first field.
+        if not re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9]{1,20}',metadata['storeName']):raise ValueError('Store display name must be 1-20 Chinese/letter/digit characters')
+        result.append({'placeholder':'请输入','index':0,'value':metadata['storeName']})
+    result+=[{'placeholder':'一句话简要描述你的技能','value':metadata['description']},{'placeholder':'商家调用技能后，可自动显示当前预置query的文案内容','value':metadata['query']}]
     for key,placeholders in [('functions',['功能名称，如"查询商品基础信息"','功能说明，如"获取商品标题、价格、销量等数据"']),('examples',['使用场景，如"退款分析"','提问示例，如"帮我分析一下店铺的退款情况"'])]:
         if len(metadata[key])!=2:raise ValueError('The observed form requires two reviewed function/example rows')
         for index,(name,detail) in enumerate(metadata[key]):
@@ -34,8 +40,10 @@ def main():
     parser.add_argument('--space-id',type=int,required=True)
     parser.add_argument('--action',choices=['prepare','submit'],required=True)
     parser.add_argument('--user-agreement-handled',action='store_true',help='Use only after the user confirms handling the prepared platform agreements')
+    parser.add_argument('--agreement-authorization',type=Path,help='JSON record of the user explicitly authorizing the agent to tick the platform agreement for this account and listing mode')
     args=parser.parse_args();batch=args.batch.resolve();scripts=Path(__file__).resolve().parent
-    if args.action=='submit' and not args.user_agreement_handled:raise ValueError('User agreement action is required; the script never checks the box')
+    authorization=read(args.agreement_authorization) if args.agreement_authorization else None
+    if args.action=='submit' and not (args.user_agreement_handled or authorization):raise ValueError('User agreement action or a recorded explicit user authorization is required')
     metadata=read(args.metadata)['rows'];pages=read(args.pages)
     if args.verification_page in pages.values():raise ValueError('Verification page must not replace a prepared listing form')
     metadata_sha=hashlib.sha256(args.metadata.read_bytes()).hexdigest()
@@ -72,7 +80,8 @@ def main():
         else:
             prepared=next((x for x in preparations if x['row']==row),None)
             if not prepared or prepared['page']!=page or prepared['metadataSha256']!=metadata_sha or prepared['packageSha256']!=item['package_sha256'] or prepared['version']!=intent['version']:raise ValueError('Prepared listing plan changed before user agreement')
-            cfg.update(action='taobao-submit-listing',userAgreementHandled=True)
+            cfg.update(action='taobao-submit-listing',userAgreementHandled=bool(args.user_agreement_handled))
+            if authorization:cfg['agreementAuthorization']=authorization
         cfg['resultPath']=str(directory/('listing-'+args.action+'-result.json'))
         config=directory/('listing-'+args.action+'-config.json');save(config,cfg)
         with (directory/('listing-'+args.action+'.log')).open('a') as log:
@@ -83,6 +92,6 @@ def main():
             if outcome.get('alreadyListed'):raise RuntimeError('Listing appeared externally; reconcile before preparing this row')
             entry={'row':row,'page':page,'metadataSha256':metadata_sha,'packageSha256':item['package_sha256'],'version':intent['version'],'preparedReceipt':cfg['receiptPath'],'userAgreementRequired':outcome.get('userAgreementRequired',True)}
             preparations=[x for x in preparations if x['row']!=row]+[entry];save(preparation_path,preparations)
-        print(json.dumps({'row':row,'action':args.action,'phase':outcome.get('phase','prepared'),'agreement_checked_by_script':False}),flush=True)
+        print(json.dumps({'row':row,'action':args.action,'phase':outcome.get('phase','prepared'),'agreement_checked_by_script':bool(authorization and args.action=='submit')}),flush=True)
 
 if __name__=='__main__':main()

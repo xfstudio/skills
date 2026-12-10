@@ -40,6 +40,11 @@ def compare(expected, actual, formal_code, allowed_empty_markers=(), preserved_m
         if left[name] == right[name]:
             continue
         if name == 'SKILL.md':
+            # The platform stores an imported SKILL.md with a final newline (observed 2026-11-25 on three package
+            # imports whose SKILL.md ended without one); every other byte must still match.
+            if not left[name].endswith(b'\n') and right[name] == left[name] + b'\n':
+                normalized.append(name + ' (final newline added by the platform)')
+                continue
             a, b = left[name].splitlines(keepends=True), right[name].splitlines(keepends=True)
             difference = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
             if len(a) == len(b) and len(difference) == 1:

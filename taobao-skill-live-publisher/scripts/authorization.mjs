@@ -42,7 +42,24 @@ async function openAuthorization(page,found) {
   await page.waitForFunction(()=>[...document.querySelectorAll('[role="dialog"]')].some(e=>e.getBoundingClientRect().width>0&&e.innerText.includes('添加授权店铺')),undefined,{timeout:15000});
 }
 async function authorizationPage(page) {
-  await page.waitForLoadState('networkidle',{timeout:15000,idleMs:700});
+  // A tracking ping (umdcv4 repWd.json) can stay in flight for minutes, so idle never arrives. The idle wait only
+  // guards against the transient "暂无授权店铺" state; when it times out, require the dialog rows to stay identical
+  // and spinner-free for five consecutive one-second samples instead.
+  const idle=await page.waitForLoadState('networkidle',{timeout:15000,idleMs:700}).then(()=>true,()=>false);
+  if(!idle) {
+    const sample=()=>page.evaluate(()=>{
+      const d=[...document.querySelectorAll('[role="dialog"]')].find(e=>e.getBoundingClientRect().width>0&&e.innerText.includes('授权管理'));
+      if(!d||!d.querySelector('table')||d.querySelector('[aria-busy="true"],.tbd-spin-spinning'))return null;
+      return JSON.stringify([...d.querySelectorAll('tbody tr')].map(e=>e.innerText.trim()))+'|'+d.innerText.includes('暂无授权店铺');
+    });
+    let last=null,stable=0;
+    for(let n=0;n<30&&stable<5;n++) {
+      await page.waitForTimeout(1000);
+      const current=await sample();
+      stable=current!==null&&current===last?stable+1:0;last=current;
+    }
+    if(stable<5)throw Error('Authorization dialog did not settle');
+  }
   await page.waitForFunction(()=>{
     const d=[...document.querySelectorAll('[role="dialog"]')].find(e=>e.getBoundingClientRect().width>0&&e.innerText.includes('授权管理'));
     return !!d&&!!d.querySelector('table')&&!d.querySelector('[aria-busy="true"],.tbd-spin-spinning')&&([...d.querySelectorAll('tbody tr')].some(e=>e.innerText.trim())||d.innerText.includes('暂无授权店铺'));

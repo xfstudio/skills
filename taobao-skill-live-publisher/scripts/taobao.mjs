@@ -96,6 +96,17 @@ export async function findTarget(page,cfg) {
   },{selector:cardSelector,id:cfg.publicAppId,name:cfg.searchName},{timeout:20000});
   return card(page,cfg);
 }
+/** Open the CURRENT DRAFT in the editor through the card's own "编辑技能" entry and return its URL.
+ * Never reuse an editor URL saved when a skill was created: that dataId is the record of the first version, and once
+ * that version is published, editing there (and merely opening its 发布 dialog) repackages the published version in place.
+ */
+export async function openDraftEditor(page,cfg) {
+  const found=await findTarget(page,cfg);
+  if(found.previouslyListed)await offlineMenu(page,cfg,'编辑技能');else await more(page,cfg,'编辑技能');
+  await page.waitForURL('**/open-skill/skill-detail?dataId=*',{timeout:20000});
+  await page.waitForFunction(code=>document.querySelector('.tbd-tree-node-content-wrapper')?.getAttribute('title')===code,cfg.formalCode,{timeout:30000});
+  return {row:cfg.row,account:cfg.account,publicAppId:cfg.publicAppId,formalCode:cfg.formalCode,editorUrl:await page.url(),listed:!!found.listed,cardText:found.text,observedAt:new Date().toISOString()};
+}
 export async function readVersions(page,cfg) {
   await findTarget(page,cfg);
   await more(page,cfg,'版本管理');
@@ -183,6 +194,16 @@ export function versionAuthorizationAllowed(target) {
   return target.hadListing===true&&target.offlineBefore===true&&target.wasListed===false&&authorization.unavailableWhileUnlisted===true&&Array.isArray(menus)&&menus.every(x=>typeof x==='string')&&['修改上架详情','编辑技能','版本管理'].every(x=>menus.includes(x))&&!menus.includes('授权管理')&&({'0':'公开订购','1':'定向订购'}[target.listingBefore?.mode]===target.existingMode)&&['0','1'].includes(target.listingBefore?.mode);
 }
 
+/** A user-designated OSS object covers the platform package when it is that package, or when the platform package is
+ * the recorded junk-free rebuild of it (archiver folders and installer sidecars dropped, business files byte-identical). */
+export async function ossSourceCovers(source,packageSha,formalCode) {
+  if(!source||source.userDesignated!==true||source.status!=='verified'||!/^https:\/\//.test(source.url||'')||!/^[a-f0-9]{64}$/.test(source.sha256||''))return false;
+  if(source.sha256===packageSha)return true;
+  const derived=source.platformPackage;
+  if(!derived||derived.sha256!==packageSha||!derived.reportPath?.startsWith('/'))return false;
+  const entry=JSON.parse(await fs.readFile(derived.reportPath,'utf8'))[formalCode];
+  return !!entry&&entry.sourceSha256===source.sha256&&entry.cleanSha256===packageSha&&Array.isArray(entry.kept)&&entry.kept.length>0;
+}
 export async function submitVersion(page,cfg) {
   if(await page.url()!==cfg.target.editorUrl)throw Error('Editor identity changed');
   await account(page,cfg.target.account);
@@ -191,7 +212,10 @@ export async function submitVersion(page,cfg) {
   if(!proof.verified||proof.expected_package_sha256!==sha||sha!==cfg.packageSha256)throw Error('Entire fixed package must be verified before publish');
   const journal=await fs.readFile(cfg.journalPath,'utf8').then(JSON.parse).catch(e=>{if(e.code==='ENOENT')return [];throw e;});
   if(journal.some(x=>x.row===cfg.row&&x.packageSha256===sha))throw Error('Version already has an intent; reconcile it, never repeat');
-  if(!cfg.bm?.asset_revision||cfg.bm.phase!=='fixed_asset_verified'||cfg.bm.sha256!==sha)throw Error('Missing matching fixed BM asset');
+  const fixedBm=!!cfg.bm?.asset_revision&&cfg.bm.phase==='fixed_asset_verified'&&cfg.bm.sha256===sha;
+  // When the user names an OSS bucket as this batch's package store, its anonymously re-downloaded object stands in for the BM asset.
+  const oss=await ossSourceCovers(cfg.ossSource,sha,cfg.target.formalCode);
+  if(!fixedBm&&!oss)throw Error('Missing matching fixed BM asset or user-designated verified OSS package');
   if(!versionAuthorizationAllowed(cfg.target))throw Error('Existing authorization requires a complete readback or observed offline unavailability');
   if(!cfg.note||cfg.note.length>200)throw Error('Reviewable version note required (max 200 characters)');
   await page.evaluate(()=>window.scrollTo({left:document.documentElement.scrollWidth,top:0}));
@@ -201,7 +225,7 @@ export async function submitVersion(page,cfg) {
   const offered=await page.evaluate(()=>([...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0))?.querySelector('input[disabled]')?.value);
   if(!/^\d+\.\d+\.\d+$/.test(offered)||offered!==cfg.expectedVersion)throw Error('Offered version differs; reconcile actual version records');
   await page.fill('[role=dialog] textarea[placeholder="请输入"]',cfg.note);
-  const intent={row:cfg.row,target:cfg.target,packageSha256:sha,bm:{assetId:cfg.bm.asset_id,revision:cfg.bm.asset_revision,catalogId:cfg.bm.catalog_id},version:offered,note:cfg.note,phase:'version_submitting',intentAt:new Date().toISOString()};
+  const intent={row:cfg.row,target:cfg.target,packageSha256:sha,...(fixedBm?{bm:{assetId:cfg.bm.asset_id,revision:cfg.bm.asset_revision,catalogId:cfg.bm.catalog_id}}:{ossSource:{url:cfg.ossSource.url,sha256:cfg.ossSource.sha256}}),version:offered,note:cfg.note,phase:'version_submitting',intentAt:new Date().toISOString()};
   journal.push(intent);await persist(cfg.journalPath,journal);
   try {
     await nativeClick(page,'[role=dialog] button[class*="confirmBtn--"]');
@@ -287,7 +311,14 @@ export async function prepareListing(page,cfg) {
     if(!image||sha!==cfg.iconSha256)throw Error('Reviewed PNG/JPEG icon bytes changed');
     await page.setInputFiles('[role=dialog] .tbd-form-item:has(label[for="logo"]) input[type=file]',cfg.iconPath);
     await page.waitForFunction(()=>[...document.querySelectorAll('[role=dialog]')].some(e=>e.getBoundingClientRect().width>0&&e.innerText.includes('裁剪图片')&&e.innerText.includes('确认并上传')),undefined,{timeout:15000});
-    await button(page,'确认并上传');
+    // The crop dialog can swallow a click while it is still animating in. Confirming a crop is not a platform
+    // submission, so press the visible confirm control again until the dialog has closed.
+    for(let attempt=0;attempt<4;attempt++) {
+      const confirm=await page.evaluate(()=>{const b=[...document.querySelectorAll('[role=dialog] button')].find(e=>e.innerText.replace(/\s/g,'')==='确认并上传'&&e.getBoundingClientRect().height>0);const r=b?.getBoundingClientRect();return r&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))?{x:r.x+r.width/2,y:r.y+r.height/2}:null;});
+      if(!confirm)break;
+      await page.mouse.click(confirm.x,confirm.y);
+      await page.waitForTimeout(2500);
+    }
     await page.waitForFunction(()=>{const f=[...document.querySelectorAll('[role=dialog] .tbd-form-item')].find(e=>e.querySelector('label[for="logo"]'));return [...(f?.querySelectorAll('img')||[])].some(e=>e.complete&&e.naturalWidth>=128);},undefined,{timeout:30000});
     iconReadback=await page.evaluate(()=>{const f=[...document.querySelectorAll('[role=dialog] .tbd-form-item')].find(e=>e.querySelector('label[for="logo"]'));const e=[...(f?.querySelectorAll('img')||[])].find(e=>e.complete&&e.naturalWidth>=128);return {width:e.naturalWidth,height:e.naturalHeight};});
     iconReadback.sourceSha256=sha;
@@ -310,8 +341,33 @@ export function requireFreshOnlineVersion(cfg,now=Date.now()) {
   if(!o||!Number.isFinite(age)||age< -5000||age>60000||o.account!==cfg.account||o.publicAppId!==cfg.publicAppId||o.formalCode!==cfg.formalCode||o.version!==cfg.approvedVersion||o.packageSha256!==cfg.packageSha256||o.versionReadback?.split('\t')[0].trim()!==cfg.approvedVersion||o.reviewStatus!=='审核通过'||o.onlineStatus!=='线上版本'||!o.versionReadback.includes('线上版本')||!o.versionReadback.includes('审核通过'))throw Error('Fresh same-target online-version evidence required before listing');
 }
 
+/** The user may explicitly authorize the agent to tick the platform agreement for a named batch and mode. */
+export function agreementAuthorized(cfg) {
+  const a=cfg.agreementAuthorization;
+  if(!a)return false;
+  if(a.authorizedBy!=='user'||!a.authorizedAt||!a.statement||a.account!==cfg.account||!Array.isArray(a.modes)||!a.modes.includes(cfg.mode))throw Error('Agreement authorization does not cover this account and listing mode');
+  return true;
+}
+
 export async function submitListing(page,cfg) {
   await account(page,cfg.account);
+  let agreementTickedUnderAuthorization=false;
+  if(agreementAuthorized(cfg)) {
+    const box=await page.evaluate(()=>{
+      const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0);
+      const inputs=[...(d?.querySelectorAll('input[type=checkbox]')||[])];
+      if(inputs.length!==1)return {count:inputs.length};
+      const target=inputs[0].closest('span')||inputs[0];target.scrollIntoView({block:'center'});
+      const r=target.getBoundingClientRect();
+      return {count:1,checked:inputs[0].checked,x:r.x+r.width/2,y:r.y+r.height/2};
+    });
+    if(box.count!==1)throw Error('Expected exactly one agreement checkbox in the listing form');
+    if(!box.checked) {
+      await page.mouse.click(box.x,box.y);
+      await page.waitForFunction(()=>!![...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().width>0)?.querySelector('input[type=checkbox]:checked'),undefined,{timeout:5000});
+      agreementTickedUnderAuthorization=true;
+    }
+  }
   const state=await page.evaluate(()=>{
     const d=([...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0));
     return {formalCode:d?.querySelector('input[placeholder^="技能code"]')?.value,mode:d?.querySelector('input[type=radio]:checked')?.value,agreementChecked:!!d?.querySelector('input[type=checkbox]:checked'),text:d?.innerText,iconPresent:[...(d?.querySelector('.tbd-form-item:has(label[for="logo"])')?.querySelectorAll('img')||[])].some(e=>e.complete&&e.naturalWidth>=128)};
@@ -321,16 +377,26 @@ export async function submitListing(page,cfg) {
     const actual=await page.evaluate(field=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0);return [...d.querySelectorAll('input[placeholder],textarea[placeholder]')].filter(e=>e.placeholder===field.placeholder)[field.index||0]?.value;},field);
     if(actual!==field.value)throw Error('Listing metadata changed after preparation; review it before submitting');
   }
-  if(!state.agreementChecked||!cfg.userAgreementHandled)throw Error('User must read and handle the visible platform agreement before this listing submission');
+  if(!state.agreementChecked||!(cfg.userAgreementHandled||agreementAuthorized(cfg)))throw Error('User must read and handle the visible platform agreement before this listing submission');
   requireFreshOnlineVersion(cfg);
   if(cfg.iconPath&&!state.iconPresent)throw Error('Prepared listing icon is missing');
   requireApprovedPackage(cfg,cfg.approvedVersionPackageProof,cfg.approvedVersion);
   const journal=await fs.readFile(cfg.journalPath,'utf8').then(JSON.parse).catch(e=>{if(e.code==='ENOENT')return [];throw e;});
-  if(journal.some(x=>['listing','restore_listing'].includes(x.action)&&x.publicAppId===cfg.publicAppId))throw Error('Existing listing intent needs reconciliation');
-  const intent={action:'listing',account:cfg.account,publicAppId:cfg.publicAppId,formalCode:cfg.formalCode,mode:cfg.mode,version:cfg.approvedVersion,packageSha256:cfg.packageSha256,phase:'listing_submitting',at:new Date().toISOString()};journal.push(intent);await persist(cfg.journalPath,journal);
+  if(journal.some(x=>['listing','restore_listing'].includes(x.action)&&x.publicAppId===cfg.publicAppId&&x.phase!=='listing_rejected'))throw Error('Existing listing intent needs reconciliation');
+  const intent={action:'listing',account:cfg.account,publicAppId:cfg.publicAppId,formalCode:cfg.formalCode,mode:cfg.mode,version:cfg.approvedVersion,packageSha256:cfg.packageSha256,phase:'listing_submitting',at:new Date().toISOString(),agreement:agreementAuthorized(cfg)?{tickedByAgent:agreementTickedUnderAuthorization,authorization:cfg.agreementAuthorization}:{handledByUser:true}};journal.push(intent);await persist(cfg.journalPath,journal);
   // Current listing forms use submitBtn; older forms retain confirmBtn.
   // nativeClick still requires one visible, enabled control before dispatch.
   await nativeClick(page,'[role=dialog] button:is([class*="confirmBtn--"],[class*="submitBtn--"])');
+  // The platform answers a refused listing with a toast and leaves the form open (for example a duplicate store name).
+  // Read that answer instead of assuming the request was accepted.
+  let refusal='';
+  for(let i=0;i<12&&!refusal;i++) {
+    await new Promise(resolve=>setTimeout(resolve,500));
+    const seen=await page.evaluate(()=>({open:[...document.querySelectorAll('[role=dialog]')].some(e=>e.getBoundingClientRect().height>0&&e.innerText.includes('上架到技能商店')),toast:[...document.querySelectorAll('[class*="message-notice"],[class*="notification-notice"]')].map(e=>e.innerText.trim()).filter(Boolean).join(' / '),errors:[...document.querySelectorAll('[role=dialog] [class*="explain-error"]')].map(e=>e.innerText.trim()).join(' / ')}));
+    if(!seen.open)break;
+    if(/重复|失败|错误|不能|不支持|请/.test(seen.toast)||seen.errors)refusal=(seen.toast+' '+seen.errors).trim().slice(0,200);
+  }
+  if(refusal){intent.phase='listing_rejected';intent.reason=refusal;await persist(cfg.journalPath,journal);throw Error('Platform refused the listing; nothing was listed: '+refusal);}
   intent.phase='listing_requested';await persist(cfg.journalPath,journal);
   return intent;
 }

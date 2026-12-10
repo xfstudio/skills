@@ -71,3 +71,4 @@ LOCAL_CONFIG.md
 # Local skill-manager state
 .trash/
 synced/
+.test/

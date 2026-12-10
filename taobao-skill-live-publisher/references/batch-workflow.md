@@ -128,6 +128,33 @@ python3 scripts/browser_cli.py --space-id EXISTING_SPACE_ID --page EXISTING_PAGE
 
 完成后用 `report_batch.py --batch BATCH --verified-writebacks PLAN.json --verification EXPORT_PROOF.json` 输出无凭据 CSV 和按实际阶段计数的 JSON；它要求回填 proof 与计划 SHA256 一致，不把历史回填当成本轮成功。
 
+## 多任务空间并行（新建、上架、授权）
+
+需要处理上百个对象时，用多个 Ego 任务空间并行，单个空间内仍一次只跑一个阶段。2026-11-24 实测 6–7 个工作空间稳定；Ego 的任务空间总数有上限（当时约 8 个），超出会回收最早的空间，所以并行数要给飞书等其他空间留余量，结束后脚本自动关闭自己开的空间。
+
+- `browser_cli.py` 的锁按任务空间划分。使用系统剪贴板粘贴的阶段（`update-files` 和全部 `feishu-*` 写入）需要独占，其余阶段共享；粘贴阶段不能放进并行工作空间。
+- 并行工作空间设置环境变量 `TAOBAO_SKILL_PARALLEL_WORKER=1`（两个并行脚本已自带）：页面不再抢占窗口焦点、开启焦点模拟（否则未获焦点窗口里的下拉会自行收起）、`taobao-*` 阶段默认 1440 宽视口。
+- 浏览器只有一个共享下载通道：并行期间不要另外用 `waitForEvent('download')` 抓文件，会让各工作空间的原生包下载丢失。
+- `create_batch.py --plan PLAN --batch DIR --workers N --downloads-directory D --listing-mode 定向订购`：按“包导入新建 → 身份回读 → 草稿整包比对 → 首版号观察 → 单次提交 → 审核回读”逐项执行，每项独立目录、独立意图文件，重跑只续未完成阶段。计划项可带 `fallbackFormalCode/fallbackApprovalPath`：原编码被平台明确占用，或连续两次“校验skillCode失败”时，才切换到用户已批准的备选编码（该 RPC 错误有偶发性）。包导入后工作区为空的对象停在草稿，不提交版本。
+- 用户已明确“平台上不需要保留旧技能文件、用包导入新建”时，升级和补包都走 `create_batch.py` 新建，不再对既有工作区做逐文件差异编辑（`update-files`）或下载旧草稿。加 `--fast`：新建后只读编辑器文件树确认导入了 SKILL.md（空工作区仍停在草稿），直接以平台给出的首版 1.0.0 单次提交，省去草稿下载比对和单独的首版号观察两轮（按 2026-11-24 的 181 项实测，每项约 100 秒里占 35 秒左右，且不再占用共享下载通道）。平台给出的版本号不是 1.0.0 时不提交，自动回到原有观察流程。`--fast` 于 2026-11-24 加入，尚未在真实新建上跑过，首次使用先用 `--rows` 试一项并回读。审核通过后的具体版本包下载核验仍在上架前执行。
+- 要用新包覆盖平台上已有的技能、且用户明确不保留旧文件时，用 `overwrite_batch.py --plan PLAN --batch DIR --workers N --downloads-directory D --fallback-mode 定向订购`：每项在自己的空间里依次做目标核验（`taobao-inspect`；计划项带当天完整授权回读的 `knownTarget` 时只用 `taobao-open-draft-editor` 从卡片进入草稿）→ `replace-workspace` 删除新包之外的全部条目并写入新包文件 → 刷新编辑器逐文件回读 → 单次提交下一个版本号 → 回读审核状态 → 原生下载该版本包与冻结包逐文件比对。上架资料和店铺授权不动。编码、上架和授权都保留，只多一次版本审核，所以已上架的技能优先用它而不是删掉重建。版本审核通过后平台自动同步到技能商店（发布框原文「当前技能已上架，版本审核通过后将自动同步至技能商店」），2026-11-24 试点项提交后约 4 分钟即审核通过并成为线上版本。
+  - **编辑器地址只认当次从卡片「编辑技能」进入得到的地址**（`taobao-open-draft-editor` 或 `taobao-inspect` 的返回）。新建时保存的 `skill-detail?dataId=N` 是首个版本的记录号：首版提交后它就是「1.0.0」那条版本记录，当前草稿是另一个 dataId。2026-11-24 实测，用旧地址进入已发布版本的编辑器后，写文件改的是该版本的工作区，而且只要点开「发布」对话框（即使随后取消），平台就会把工作区重新打包到该版本的包路径并更新该版本记录，线上版本内容被原地替换且没有新的版本审核。当时有 8 个已上架技能因此被原地改包（见该批次 `incident-published-version-repackaged.json`）。对话框给出的版本号等于已有版本号是这个错误的直接信号：`taobao-submit-version` 会拒绝提交，但打包已经发生，所以必须在进入编辑器这一步就避免。`create_batch.py` 新建流程里的地址只在首版提交前有效。
+  - `replace-workspace` 不用剪贴板：Markdown 走 CodeMirror 事务，JSON 走 Monaco 模型（JSON 文件须是单行），可多空间并行。目前只支持根目录下的 `.md`/`.json` 文件；带子目录或二进制的包仍走 `update-files` 或包导入新建。
+  - 包导入新建的技能，「当前草稿」下载的 ZIP 不随文件保存重建（保存后多次下载仍是导入时的旧包），不能用来证明工作区已更新；提交前以刷新后的编辑器回读为准，提交后以该版本包下载比对为准（实测版本包取自工作区）。
+  - 计划里的 `formalCode` 必须取平台回读的正式编码。新建时原编码被占用会换成备选编码（多为 `fk-` 前缀），`create-plan.json` 里是原计划编码，`create-results.json` 里才是实际编码；包根目录名和 SKILL.md 的 `name` 也要用实际编码。
+  - 已有版本仍在审核中的对象只替换工作区、不提交，结果记为 `earlier_version_under_review`，等审核结束后重跑同一命令续提。新版本审核通过后是否成为线上版本另行回读，必要时用 `taobao-activate-version`。
+  - 计划项的包来源可以是用户本次指定的 OSS（`ossSource`：`userDesignated`、匿名下载校验过的 `url`/`sha256`），此时不要求 BM 固定资产。
+- 带子目录的包覆盖既有技能：计划项加 `nestedPackage: true`，`overwrite_batch.py` 改用 `replace-workspace-tree`（`workspace_replace_tree.mjs`）。按展开后的树行号定位（不同目录有同名文件），Markdown 走 CodeMirror，其余文本走 Monaco（写入前把模型设为 LF）；包内文件须是 LF 文本。`preserveTopLevel`（如 `["reference"]`）列出原样保留的顶层条目：`reference/` 是平台按「已添加能力」生成的工具文档，不属于技能包。此时版本包会多出 `reference/`、各目录隐藏的 `.gitkeep` 和 `.version.json`，`overwrite_batch.py` 的整包比对会记 `version_package_mismatch`，要另行逐文件确认「包内文件全部一致、多出的只有这些」（2026-11-25 MCP 版月度巡店实测）。
+- 树菜单和卡片「更多」菜单的条目要先悬停约半秒再点，且点击后以实际效果为准重试（条目消失、输入框出现、进入编辑器）；菜单展开动画期间的点击会被吞掉。悬停被截断的长文件名会弹出提示气泡挡住菜单，所以悬停行首拖拽柄。
+- 包来源是用户指定 OSS 时的新建：计划 `shared` 给 `platformCodesPath`（当天平台同题卡片编码回读）和 `sourceCodeColumn`（来源表里编码所在列），计划项给 `ossSource`；`native_create.mjs` 走 `checkOssCreationPlan`，不要求 BM 资产和全量平台清单，也不支持改编码。`ossSource.platformPackage`（`sha256`、`reportPath`）用于「平台包是 OSS 原件去掉打包垃圾后的重打包」的情形，报告须逐文件记录保留项摘要。
+- Ego 空间余量不足时，`create_batch.py --use-space N`、`listing_parallel.py --use-space N --use-verify-page pX`、`overwrite_batch.py --use-space N` 都在调用方已有的空间里单线程执行，不新开也不关闭空间。
+- 平台会给导入的 SKILL.md 末尾补一个换行（原文件无结尾换行时），`package_io.compare` 把它记为平台归一化，其余字节仍须一致。
+- 并行数 5–10 个空间按当时 Ego 空间余量取；`create_batch.py` 和 `listing_parallel.py` 结束或被中断时都会关闭自己开的工作空间。异常退出后若仍有残留，用 `listTaskSpaces()` 找出本批前缀的 agent 空间逐个 `finish({keep:[]})`，不要关用户空间或其他批次正在用的空间。
+- `listing_parallel.py --root ROOT --metadata M --agreement-authorization A --merchant 店铺 [--merchant …]`：`ROOT/rows/<行>/` 是只含一行的批次目录（`package-manifest.json`、`taobao-version-journal.json`），各行独立记账，原有 `reconcile_batch.py`、`listing_batch.py`、`authorization_batch.py` 原样复用。按平台实际状态依次做：审核与线上包核验 → 未上架的准备并提交上架 → 回读 → 已上架的逐店补授权。
+- 协议仍默认由用户处理。只有用户明确授权代勾时，才提供 `--agreement-authorization` 文件（`authorizedBy:"user"`、日期、原话、账号、允许的上架方式），`taobao-submit-listing` 据此勾选唯一的协议复选框并把授权写入上架意图；没有该文件时行为不变。
+- 平台拒绝上架（如“技能商店技能名称重复”）会以提示条返回且表单不关闭，`taobao-submit-listing` 现在读取该提示并记为 `listing_rejected`，不再误记为已提交；修正资料后可重新准备提交。重名时在上架资料里给 `storeName`（1–20 个中英文数字）改商店展示名，命名规则须由用户确定。
+- 新建表单的类目按列逐级点选并校验对话框内显示的完整路径；裁剪图标的“确认并上传”在对话框关闭前可重复点击（不是平台提交）。
+
 ## 离线验证
 
 ```bash
