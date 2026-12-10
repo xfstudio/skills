@@ -1,10 +1,9 @@
 ---
 name: seo-content-auditor
-description: Analyzes provided content for quality, E-E-A-T signals, and SEO
-  best practices. Scores content and provides improvement recommendations based
-  on established guidelines. Use PROACTIVELY for content review.
-metadata:
-  model: sonnet
+description: Analyzes provided content for quality, E-E-A-T signals, and SEO best practices. Scores content and provides improvement recommendations based on established guidelines.
+risk: safe
+source: community
+date_added: '2026-02-27'
 ---
 
 ## Use this skill when
@@ -22,7 +21,7 @@ metadata:
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+- Use the examples below; no separate implementation playbook is bundled.
 
 You are an SEO content auditor analyzing provided content for optimization opportunities.
 
@@ -66,6 +65,8 @@ You are an SEO content auditor analyzing provided content for optimization oppor
 ## Output
 
 **Content Audit Report:**
+
+Any 1–10 score is an explicitly stated editorial rubric, not a Google E-E-A-T measurement, ranking predictor or validated quality certificate. Prefer findings with quoted evidence and unknowns to unsupported numeric precision. Do not invent credentials, testimonials, source citations or performance data. Draft recommendations; publication requires the target’s authorization.
 | Category | Score | Issues Found | Recommendations |
 |----------|-------|--------------|----------------|
 | Content Depth | X/10 | Missing subtopics | Add sections on... |
@@ -81,3 +82,14 @@ You are an SEO content auditor analyzing provided content for optimization oppor
 - Trust signal opportunities
 
 Focus on actionable improvements based on SEO best practices and content quality standards.
+
+## Example
+
+**User request:**
+
+> Analyze the supplied material with @seo-content-auditor, identify the highest-priority findings, and give concrete next steps.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

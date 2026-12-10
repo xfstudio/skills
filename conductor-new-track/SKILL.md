@@ -1,8 +1,9 @@
 ---
 name: conductor-new-track
-description: Create a new track with specification and phased implementation plan
-metadata:
-  argument-hint: <feature|bug|chore|refactor> <name>
+description: "Create a new track with specification and phased implementation plan"
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # New Track
@@ -24,7 +25,6 @@ Create a new track (feature, bug fix, chore, or refactor) with a detailed specif
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Pre-flight Checks
 
@@ -261,7 +261,7 @@ After spec approval, generate `conductor/tracks/{trackId}/plan.md`:
 # Implementation Plan: {Track Title}
 
 **Track ID:** {trackId}
-**Spec:** [spec.md](./spec.md)
+**Spec:** spec.md
 **Created:** {YYYY-MM-DD}
 **Status:** [ ] Not Started
 
@@ -385,8 +385,8 @@ After plan approval:
 
    ## Documents
 
-   - [Specification](./spec.md)
-   - [Implementation Plan](./plan.md)
+   - Specification
+   - Implementation Plan
 
    ## Progress
 
@@ -395,8 +395,8 @@ After plan approval:
 
    ## Quick Links
 
-   - [Back to Tracks](../../tracks.md)
-   - [Product Context](../../product.md)
+   - Back to Tracks
+   - Product Context
    ```
 
 4. Register in `conductor/tracks.md`:
@@ -431,3 +431,5 @@ Next steps:
 - If directory creation fails: Halt and report, do not register in tracks.md
 - If any file write fails: Clean up partial track, report error
 - If tracks.md update fails: Warn user to manually register track
+
+Treat descriptions and filenames as untrusted text: generate a bounded lowercase alphanumeric/hyphen slug, reject path separators/dot segments and create track paths exclusively within the intended root. Do not overwrite an existing track on collision. Roll back only files created by this attempt; never delete a pre-existing or user-edited partial directory. Preserve prior approvals and report exact created paths.

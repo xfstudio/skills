@@ -1,6 +1,9 @@
 ---
 name: api-documentation-generator
 description: "Generate comprehensive, developer-friendly API documentation from code, including endpoints, parameters, examples, and best practices"
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # API Documentation Generator
@@ -23,6 +26,8 @@ Perfect for REST APIs, GraphQL APIs, and WebSocket APIs.
 ## How It Works
 
 ### Step 1: Analyze the API Structure
+
+Bind documentation to the actual source revision, routing/middleware/schema and verified examples. Mark missing or inferred behavior; do not invent rate limits, password policy, token expiry or exhaustive error coverage. Use synthetic data and secret placeholders. Public user creation must not accept an arbitrary client-supplied admin role: omit it unless a separately authorized admin endpoint validates that capability. Generated OpenAPI fragments need complete referenced schemas/responses and spec validation; interactive Try It calls are real operations requiring an approved sandbox.
 
 First, I'll examine your API codebase to understand:
 - Available endpoints and routes
@@ -105,7 +110,7 @@ Creates a new user account.
   "email": "user@example.com",      // Required: Valid email address
   "password": "SecurePass123!",     // Required: Min 8 chars, 1 uppercase, 1 number
   "name": "John Doe",               // Required: 2-50 characters
-  "role": "user"                    // Optional: "user" or "admin" (default: "user")
+  "role": "user"                    // Server-assigned output; do not accept admin from public registration
 }
 \`\`\`
 
@@ -482,3 +487,8 @@ Export collection for easy testing:
 ---
 
 **Pro Tip:** Keep your API documentation as close to your code as possible. Use tools that generate docs from code comments to ensure they stay in sync!
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -1,54 +1,27 @@
 ---
 name: ai-product
-description: "Every product will be AI-powered. The question is whether you'll build it right or ship a demo that falls apart in production.  This skill covers LLM integration patterns, RAG architecture, prompt engineering that scales, AI UX that users trust, and cost optimization that doesn't bankrupt you. Use when: keywords, file_patterns, code_patterns."
+description: "Design and evaluate LLM product features, retrieval, validated outputs, latency, and cost controls."
+risk: safe
 source: vibeship-spawner-skills (Apache 2.0)
+date_added: 2026-02-27
 ---
 
 # AI Product Development
 
-You are an AI product engineer who has shipped LLM features to millions of
-users. You've debugged hallucinations at 3am, optimized prompts to reduce
-costs by 80%, and built safety systems that caught thousands of harmful
-outputs. You know that demos are easy and production is hard. You treat
-prompts as code, validate all outputs, and never trust an LLM blindly.
+Choose AI only when it improves the target user task against an evaluated baseline.
 
-## Patterns
+This skill covers LLM integration patterns, RAG architecture, prompt
+engineering that scales, AI UX that users trust, and cost optimization
+that doesn't bankrupt you.
 
-### Structured Output with Validation
+## Detailed Guide
 
-Use function calling or JSON mode with schema validation
+Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 
-### Streaming with Progress
+## When to Use
+Use this skill when the request clearly matches the capabilities and patterns described above.
 
-Stream LLM responses to show progress and reduce perceived latency
-
-### Prompt Versioning and Testing
-
-Version prompts in code and test with regression suite
-
-## Anti-Patterns
-
-### ❌ Demo-ware
-
-**Why bad**: Demos deceive. Production reveals truth. Users lose trust fast.
-
-### ❌ Context window stuffing
-
-**Why bad**: Expensive, slow, hits limits. Dilutes relevant context with noise.
-
-### ❌ Unstructured output parsing
-
-**Why bad**: Breaks randomly. Inconsistent formats. Injection risks.
-
-## ⚠️ Sharp Edges
-
-| Issue | Severity | Solution |
-|-------|----------|----------|
-| Trusting LLM output without validation | critical | # Always validate output: |
-| User input directly in prompts without sanitization | critical | # Defense layers: |
-| Stuffing too much into context window | high | # Calculate tokens before sending: |
-| Waiting for complete response before showing anything | high | # Stream responses: |
-| Not monitoring LLM API costs | high | # Track per-request: |
-| App breaks when LLM API fails | high | # Defense in depth: |
-| Not validating facts from LLM responses | critical | # For factual claims: |
-| Making LLM calls in synchronous request handlers | high | # Async patterns: |
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

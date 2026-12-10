@@ -1,7 +1,9 @@
 ---
 name: performance-profiling
-description: Performance profiling principles. Measurement, analysis, and optimization techniques.
-allowed-tools: Read, Glob, Grep, Bash
+description: "Performance profiling principles. Measurement, analysis, and optimization techniques."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # Performance Profiling
@@ -10,7 +12,7 @@ allowed-tools: Read, Glob, Grep, Bash
 
 ## 🔧 Runtime Scripts
 
-**Execute these for automated profiling:**
+Inspect this bundled helper as code before use and run only against an authorized URL. Lighthouse launches a browser and can load third-party resources; lab scores do not establish field Core Web Vitals. The helper reports command/JSON failures and unavailable scores separately; inspect the returned error and do not treat an unavailable category as a zero score.
 
 | Script | Purpose | Usage |
 |--------|---------|-------|
@@ -122,7 +124,7 @@ allowed-tools: Read, Glob, Grep, Bash
 | Priority | Action | Impact |
 |----------|--------|--------|
 | 1 | Enable compression | High |
-| 2 | Lazy load images | High |
+| 2 | Lazy load offscreen images; keep the LCP image eager | Workload-dependent |
 | 3 | Code split routes | High |
 | 4 | Cache static assets | Medium |
 | 5 | Optimize images | Medium |
@@ -141,3 +143,11 @@ allowed-tools: Read, Glob, Grep, Bash
 ---
 
 > **Remember:** The fastest code is code that doesn't run. Remove before optimizing.
+
+## When to Use
+This skill is applicable to execute the workflow or actions described in the overview.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

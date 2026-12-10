@@ -1,6 +1,9 @@
 ---
 name: sast-configuration
-description: Configure Static Application Security Testing (SAST) tools for automated vulnerability detection in application code. Use when setting up security scanning, implementing DevSecOps practices, or automating code vulnerability detection.
+description: "Static Application Security Testing (SAST) tool setup, configuration, and custom rule creation for comprehensive security scanning across multiple programming languages."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # SAST Configuration
@@ -76,7 +79,7 @@ pip install semgrep
 semgrep --config=auto --error
 
 # SonarQube with Docker
-docker run -d --name sonarqube -p 9000:9000 sonarqube:latest
+docker run -d --name sonarqube -p 127.0.0.1:9000:9000 sonarqube:REPLACE_WITH_REVIEWED_VERSION
 
 # CodeQL CLI setup
 gh extension install github/gh-codeql
@@ -85,15 +88,17 @@ codeql database create mydb --language=python
 
 ## Reference Documentation
 
-- [Semgrep Rule Creation](references/semgrep-rules.md) - Pattern-based security rule development
-- [SonarQube Configuration](references/sonarqube-config.md) - Quality gates and profiles
-- [CodeQL Setup Guide](references/codeql-setup.md) - Query development and workflows
+- Semgrep Rule Creation - Pattern-based security rule development
+- SonarQube Configuration - Quality gates and profiles
+- CodeQL Setup Guide - Query development and workflows
 
 ## Templates & Assets
 
-- [semgrep-config.yml](assets/semgrep-config.yml) - Production-ready Semgrep configuration
-- [sonarqube-settings.xml](assets/sonarqube-settings.xml) - SonarQube quality profile template
-- [run-sast.sh](scripts/run-sast.sh) - Automated SAST execution script
+The following templates, scripts and referenced Semgrep rules are not bundled in this tree. Obtain and inspect actual upstream material before using dependent commands; do not claim they ran from this catalog. Historical action refs and tool versions below require maintained immutable replacements.
+
+- semgrep-config.yml - Production-ready Semgrep configuration
+- sonarqube-settings.xml - SonarQube quality profile template
+- run-sast.sh - Automated SAST execution script
 
 ## Integration Patterns
 
@@ -160,6 +165,7 @@ rules:
     pattern: jwt.encode($DATA, "...", ...)
     message: JWT secret should not be hardcoded
     severity: ERROR
+    languages: [python]
 ```
 
 ### Compliance Scanning
@@ -173,7 +179,7 @@ semgrep --config p/pci-dss --json -o pci-scan-results.json
 ### High False Positive Rate
 - Review and tune rule sensitivity
 - Add path filters to exclude test files
-- Use nostmt metadata for noisy patterns
+- Use documented rule/path exclusions only for evidence-backed false positives; record rationale and expiry
 - Create organization-specific rule exceptions
 
 ### Performance Issues
@@ -190,9 +196,9 @@ semgrep --config p/pci-dss --json -o pci-scan-results.json
 
 ## Related Skills
 
-- [OWASP Top 10 Checklist](../owasp-top10-checklist/SKILL.md)
-- [Container Security](../container-security/SKILL.md)
-- [Dependency Scanning](../dependency-scanning/SKILL.md)
+- OWASP Top 10 Checklist
+- Container Security
+- Dependency Scanning
 
 ## Tool Comparison
 
@@ -210,3 +216,8 @@ semgrep --config p/pci-dss --json -o pci-scan-results.json
 4. Integrate into CI/CD pipeline
 5. Establish security gate policies
 6. Train development team on findings and remediation
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

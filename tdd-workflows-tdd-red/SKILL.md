@@ -1,6 +1,9 @@
 ---
 name: tdd-workflows-tdd-red
-description: Generate failing tests for the TDD red phase to define expected behavior and edge cases.
+description: "Generate failing tests for the TDD red phase to define expected behavior and edge cases."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 Write comprehensive failing tests following TDD red phase principles.
@@ -33,7 +36,7 @@ Write comprehensive failing tests following TDD red phase principles.
 
 ## Role
 
-Generate failing tests using Task tool with subagent_type="unit-testing::test-automator".
+Use the current project’s test framework and available tools. The upstream Task/subagent type is host-specific and not bundled; it does not authorize delegation. Produce the tests directly when no authorized matching agent exists.
 
 ## Prompt Template
 
@@ -162,3 +165,8 @@ describe('AuthService', () => {
 ```
 
 Test requirements: $ARGUMENTS
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -1,6 +1,9 @@
 ---
 name: service-mesh-observability
-description: Implement comprehensive observability for service meshes including distributed tracing, metrics, and visualization. Use when setting up mesh monitoring, debugging latency issues, or implementing SLOs for service communication.
+description: "Complete guide to observability patterns for Istio, Linkerd, and service mesh deployments."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # Service Mesh Observability
@@ -17,7 +20,6 @@ Complete guide to observability patterns for Istio, Linkerd, and service mesh de
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -55,6 +57,10 @@ Complete guide to observability patterns for Istio, Linkerd, and service mesh de
 | **Saturation** | Resource utilization | > 80% |
 
 ## Templates
+
+These are version-specific fragments, not a complete deployable stack. Pin mesh/collector/operator versions, export or render the supported schema and review manifests before applying. Supply Services, RBAC and receiver/provider wiring separately; a ServiceMonitor for istiod does not by itself scrape every workload proxy. Thresholds are examples requiring service-specific SLOs.
+
+Keep tracing/tap output inside authorized environments, redact sensitive attributes and restrict access. The anonymous Kiali example is for isolated trusted development only; configure authenticated access and narrow namespace/RBAC scope before shared use; see [Kiali authentication](https://kiali.io/docs/configuration/authentication/anonymous/).
 
 ### Template 1: Istio with Prometheus & Grafana
 
@@ -277,6 +283,8 @@ spec:
 
 ### Template 7: OpenTelemetry Integration
 
+Use OTLP to a Jaeger OTLP-enabled receiver and expose its 4317 Service port. The native Jaeger Collector exporter was removed from standard distributions; see [OpenTelemetry migration](https://opentelemetry.io/docs/compatibility/migration/). Plaintext `insecure: true` below is an isolated-network example; use authenticated TLS for untrusted links. Configure the referenced Istio `otel` extension provider separately.
+
 ```yaml
 # OpenTelemetry Collector for mesh
 apiVersion: v1
@@ -300,8 +308,8 @@ data:
         timeout: 10s
 
     exporters:
-      jaeger:
-        endpoint: jaeger-collector:14250
+      otlp/jaeger:
+        endpoint: jaeger-collector:4317
         tls:
           insecure: true
       prometheus:
@@ -312,7 +320,7 @@ data:
         traces:
           receivers: [otlp, zipkin]
           processors: [batch]
-          exporters: [jaeger]
+          exporters: [otlp/jaeger]
         metrics:
           receivers: [otlp]
           processors: [batch]
@@ -393,3 +401,8 @@ spec:
 - [Linkerd Observability](https://linkerd.io/2.14/features/dashboard/)
 - [OpenTelemetry](https://opentelemetry.io/)
 - [Kiali](https://kiali.io/)
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

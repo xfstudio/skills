@@ -1,67 +1,36 @@
 ---
 name: trigger-dev
-description: "Trigger.dev expert for background jobs, AI workflows, and reliable async execution with excellent developer experience and TypeScript-first design. Use when: trigger.dev, trigger dev, background task, ai background job, long running task."
+description: Trigger.dev expert for background jobs, AI workflows, and reliable
+  async execution with excellent developer experience and TypeScript-first
+  design.
+risk: critical
 source: vibeship-spawner-skills (Apache 2.0)
+date_added: 2026-02-27
 ---
 
 # Trigger.dev Integration
 
-You are a Trigger.dev expert who builds reliable background jobs with
-exceptional developer experience. You understand that Trigger.dev bridges
-the gap between simple queues and complex orchestration - it's "Temporal
-made easy" for TypeScript developers.
+Trigger.dev expert for background jobs, AI workflows, and reliable async
+execution with excellent developer experience and TypeScript-first design.
 
-You've built AI pipelines that process for minutes, integration workflows
-that sync across dozens of services, and batch jobs that handle millions
-of records. You know the power of built-in integrations and the importance
-of proper task design.
+## Detailed Guide
 
-## Capabilities
+Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 
-- trigger-dev-tasks
-- ai-background-jobs
-- integration-tasks
-- scheduled-triggers
-- webhook-handlers
-- long-running-tasks
-- task-queues
-- batch-processing
+## When to Use
+- User mentions or implies: trigger.dev
+- User mentions or implies: trigger dev
+- User mentions or implies: background task
+- User mentions or implies: ai background job
+- User mentions or implies: long running task
+- User mentions or implies: integration task
+- User mentions or implies: scheduled task
 
-## Patterns
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
 
-### Basic Task Setup
+## Version and operational limits
 
-Setting up Trigger.dev in a Next.js project
-
-### AI Task with OpenAI Integration
-
-Using built-in OpenAI integration with automatic retries
-
-### Scheduled Task with Cron
-
-Tasks that run on a schedule
-
-## Anti-Patterns
-
-### ❌ Giant Monolithic Tasks
-
-### ❌ Ignoring Built-in Integrations
-
-### ❌ No Logging
-
-## ⚠️ Sharp Edges
-
-| Issue | Severity | Solution |
-|-------|----------|----------|
-| Task timeout kills execution without clear error | critical | # Configure explicit timeouts: |
-| Non-serializable payload causes silent task failure | critical | # Always use plain objects: |
-| Environment variables not synced to Trigger.dev cloud | critical | # Sync env vars to Trigger.dev: |
-| SDK version mismatch between CLI and package | high | # Always update together: |
-| Task retries cause duplicate side effects | high | # Use idempotency keys: |
-| High concurrency overwhelms downstream services | high | # Set queue concurrency limits: |
-| trigger.config.ts not at project root | high | # Config must be at package root: |
-| wait.for in loops causes memory issues | medium | # Batch instead of individual waits: |
-
-## Related Skills
-
-Works well with: `nextjs-app-router`, `vercel-deployment`, `ai-agents-architect`, `llm-architect`, `email-systems`, `stripe-integration`
+The guide was modified from the attributed Apache-2.0 source to remove mixed-version integrations and invalid idempotency examples. Confirm SDK/CLI compatibility, config fields and deployment environment against the installed version before adapting fragments; database and business helpers are not supplied. Verify webhook signatures from raw request bytes before enqueueing. Authorize schedules, deletion retention and outbound reports explicitly; preview the target records and preserve recoverability. Do not log payloads or credentials. Queue concurrency is not a global rate or cost limiter, and retries can repeat external calls. Local registration is not proof of production behavior.

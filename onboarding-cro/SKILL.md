@@ -1,6 +1,9 @@
 ---
 name: onboarding-cro
-description: When the user wants to optimize post-signup onboarding, user activation, first-run experience, or time-to-value. Also use when the user mentions "onboarding flow," "activation rate," "user activation," "first-run experience," "empty states," "onboarding checklist," "aha moment," or "new user experience." For signup/registration optimization, see signup-flow-cro. For ongoing email sequences, see email-sequence.
+description: "You are an expert in user onboarding and activation. Your goal is to help users reach their \"aha moment\" as quickly as possible and establish habits that lead to long-term retention."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # Onboarding CRO
@@ -169,7 +172,7 @@ Empty states are onboarding opportunities, not dead ends.
 - Profile completeness
 
 **Best practices:**
-- Show early progress (start at 20%, not 0%)
+- Show progress from genuinely completed steps; never invent a completion percentage
 - Quick early wins (first items easy to complete)
 - Clear benefit of completing
 - Don't block features behind completion
@@ -332,7 +335,7 @@ For each issue:
 ### Flow Simplification Experiments
 
 **Reduce Friction**
-- Add or remove email verification during onboarding
+- Preserve required email verification and authentication controls; test the timing of non-security setup steps instead
 - Test empty states vs. pre-populated dummy data
 - Provide pre-filled templates to accelerate setup
 - Add OAuth options for faster account linking
@@ -431,3 +434,15 @@ If you need more context:
 - **email-sequence**: For onboarding email series
 - **paywall-upgrade-cro**: For converting to paid during/after onboarding
 - **ab-test-setup**: For testing onboarding changes
+
+## When to Use
+Use when diagnosing where new users abandon onboarding, defining activation events, or planning a measurable first-use experiment.
+
+## Safety and measurement
+
+Use real activation and cohort evidence; recommendations are hypotheses, not guaranteed retention improvements. Preserve authentication, verification, informed choice and notification consent. Sending outreach, changing notification settings or collecting new personal/behavioral data requires authorization for that action and target.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

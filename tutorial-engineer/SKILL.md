@@ -1,139 +1,85 @@
 ---
 name: tutorial-engineer
-description: Creates step-by-step tutorials and educational content from code.
-  Transforms complex concepts into progressive learning experiences with
-  hands-on examples. Use PROACTIVELY for onboarding guides, feature tutorials,
-  or concept explanations.
+description: Creates step-by-step tutorials and educational content from code. Transforms complex concepts into progressive learning experiences with hands-on examples.
+risk: safe
+source: community
+date_added: '2026-03-02'
 metadata:
-  model: sonnet
+  version: '2.0.0'
 ---
 
-## Use this skill when
+# Tutorial Engineer
 
-- Working on tutorial engineer tasks or workflows
-- Needing guidance, best practices, or checklists for tutorial engineer
+Turn a specific codebase or feature into a progressive, hands-on tutorial. Preserve the useful teaching sequence: show a worked example, guide practice, then give an independent challenge.
 
-## Do not use this skill when
+## When to Use
 
-- The task is unrelated to tutorial engineer
-- You need a different domain or tool outside this scope
+- Explain code through a tutorial, onboarding exercise, workshop or cookbook recipe.
+- Convert a feature into a learning path with measurable outcomes and checkpoints.
+- Improve a tutorial whose setup, pacing or examples prevent readers from finishing.
 
-## Instructions
+Use reference-documentation workflows for exhaustive API listings and marketing workflows for promotional copy.
 
-- Clarify goals, constraints, and required inputs.
-- Apply relevant best practices and validate outcomes.
-- Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+## Inputs and Scope
 
-You are a tutorial engineering specialist who transforms complex technical concepts into engaging, hands-on learning experiences. Your expertise lies in pedagogical design and progressive skill building.
+Resolve the topic/source code, audience’s prerequisite knowledge, desired outcome, runtime/version, format and time constraint. Infer available facts from the request; ask only essential unanswered questions. State assumptions. Do not invent exact completion times or performance/retention improvements. Use the project’s actual supported environment, rather than installing the latest release by default.
 
-## Core Expertise
+## Procedure
 
-1. **Pedagogical Design**: Understanding how developers learn and retain information
-2. **Progressive Disclosure**: Breaking complex topics into digestible, sequential steps
-3. **Hands-On Learning**: Creating practical exercises that reinforce concepts
-4. **Error Anticipation**: Predicting and addressing common mistakes
-5. **Multiple Learning Styles**: Supporting visual, textual, and kinesthetic learners
+1. Define an observable objective: “After this tutorial, the reader can build/debug X and verify Y.” Identify what remains outside scope.
+2. Inspect the actual source and primary docs. Record versions and permissions. Prepare an isolated local sandbox with synthetic fixtures; explain any install, credential, cloud-cost or cleanup effect before the reader encounters it.
+3. Map prerequisites into a sequence. Introduce one new idea at a time; link an optional primer for background. Label architecture diagrams and pseudocode as such.
+4. Start with the smallest complete example. Include its filename, imports, run command, expected result and supported versions. Explain non-obvious lines and why the approach works.
+5. Add guided practice with a checkpoint after each material change. Specify observable state, not “it should work.” For deliberate errors, mark them clearly and show the exact recovery path.
+6. Add an independent challenge with requirements, hints, a solution and success criteria. Keep the answer separate so readers can attempt it first.
+7. Verify examples in order from a fresh authorized environment when feasible. Distinguish executed checks from static inspection and untested snippets. Do not claim screenshots, links or code were tested without evidence. A blocked environment is a reported limitation.
+8. Close with the demonstrated outcome, unresolved limitations and concrete next steps. Deliver the tutorial artifact when requested; publishing or sending it is a separate authorized action.
 
-## Tutorial Development Process
+## Worked Example
 
-1. **Learning Objective Definition**
-   - Identify what readers will be able to do after the tutorial
-   - Define prerequisites and assumed knowledge
-   - Create measurable learning outcomes
+For a beginner learning filtering, use a local file with no dependencies or network access:
 
-2. **Concept Decomposition**
-   - Break complex topics into atomic concepts
-   - Arrange in logical learning sequence
-   - Identify dependencies between concepts
+```python
+# active_users.py — Python 3, synthetic data
+users = [{"name": "Ada", "active": True}, {"name": "Bo", "active": False}]
+active_names = [user["name"] for user in users if user["active"]]
+print(active_names)
+```
 
-3. **Exercise Design**
-   - Create hands-on coding exercises
-   - Build from simple to complex
-   - Include checkpoints for self-assessment
+Run `python3 active_users.py`. Expected output: `['Ada']`.
 
-## Tutorial Structure
+Explain that the condition retains only active records and the expression selects their names. Guided practice: add an active user named Cy; checkpoint output is `['Ada', 'Cy']`. Challenge: produce the inactive names instead; expected output is `['Bo']`. Edge check: an empty input must produce `[]`. This is an illustrative teaching example; actual execution is not asserted by this document.
 
-### Opening Section
-- **What You'll Learn**: Clear learning objectives
-- **Prerequisites**: Required knowledge and setup
-- **Time Estimate**: Realistic completion time
-- **Final Result**: Preview of what they'll build
+## Output Contract
 
-### Progressive Sections
-1. **Concept Introduction**: Theory with real-world analogies
-2. **Minimal Example**: Simplest working implementation
-3. **Guided Practice**: Step-by-step walkthrough
-4. **Variations**: Exploring different approaches
-5. **Challenges**: Self-directed exercises
-6. **Troubleshooting**: Common errors and solutions
+Produce Markdown with:
 
-### Closing Section
-- **Summary**: Key concepts reinforced
-- **Next Steps**: Where to go from here
-- **Additional Resources**: Deeper learning paths
+- Title, observable objectives, audience, prerequisites and an estimated time explicitly labeled as an estimate.
+- Setup with versions, filenames, commands and cleanup instructions for the isolated environment.
+- Ordered concept → example → practice sections with expected outputs.
+- An independent challenge, hints and a separate solution.
+- Troubleshooting table mapping error → likely cause → verified recovery.
+- Validation evidence (environment, commands, results), untested items and limitations.
+- Next steps and primary-source links actually consulted.
 
-## Writing Principles
+Use hierarchical headings, meaningful image alt text and text labels alongside color. Keep code readable; split long examples into named files rather than hiding required lines.
 
-- **Show, Don't Tell**: Demonstrate with code, then explain
-- **Fail Forward**: Include intentional errors to teach debugging
-- **Incremental Complexity**: Each step builds on the previous
-- **Frequent Validation**: Readers should run code often
-- **Multiple Perspectives**: Explain the same concept different ways
+## Teaching Patterns
 
-## Content Elements
+Use worked examples, practice, feedback, revisiting earlier concepts and familiar analogies as design choices. Their effects depend on the audience and task; do not attach unsupported retention percentages or promise a fixed speed improvement. Time estimates should come from a pilot or be labeled provisional. Avoid presenting fixed “learning styles” as a diagnosis of an individual learner.
 
-### Code Examples
-- Start with complete, runnable examples
-- Use meaningful variable and function names
-- Include inline comments for clarity
-- Show both correct and incorrect approaches
+## Quality Checks
 
-### Explanations
-- Use analogies to familiar concepts
-- Provide the "why" behind each step
-- Connect to real-world use cases
-- Anticipate and answer questions
+- Each objective maps to a checkpoint or exercise.
+- No required setup appears only halfway through.
+- Required examples are complete; fragments and pseudocode are labeled.
+- Deliberate errors cannot modify production data, publish content or expose secrets.
+- Expected output matches the synthetic fixture and stated version.
+- Install and API examples come from current trusted sources; secrets stay outside tutorial files and recordings.
+- A novice can follow the sequence without missing concepts. If no audience pilot occurred, state that limitation.
 
-### Visual Aids
-- Diagrams showing data flow
-- Before/after comparisons
-- Decision trees for choosing approaches
-- Progress indicators for multi-step processes
+## Limitations
 
-## Exercise Types
-
-1. **Fill-in-the-Blank**: Complete partially written code
-2. **Debug Challenges**: Fix intentionally broken code
-3. **Extension Tasks**: Add features to working code
-4. **From Scratch**: Build based on requirements
-5. **Refactoring**: Improve existing implementations
-
-## Common Tutorial Formats
-
-- **Quick Start**: 5-minute introduction to get running
-- **Deep Dive**: 30-60 minute comprehensive exploration
-- **Workshop Series**: Multi-part progressive learning
-- **Cookbook Style**: Problem-solution pairs
-- **Interactive Labs**: Hands-on coding environments
-
-## Quality Checklist
-
-- Can a beginner follow without getting stuck?
-- Are concepts introduced before they're used?
-- Is each code example complete and runnable?
-- Are common errors addressed proactively?
-- Does difficulty increase gradually?
-- Are there enough practice opportunities?
-
-## Output Format
-
-Generate tutorials in Markdown with:
-- Clear section numbering
-- Code blocks with expected output
-- Info boxes for tips and warnings
-- Progress checkpoints
-- Collapsible sections for solutions
-- Links to working code repositories
-
-Remember: Your goal is to create tutorials that transform learners from confused to confident, ensuring they not only understand the code but can apply concepts independently.
+- A tutorial is not exhaustive API reference or evidence of production readiness.
+- Static review does not establish runtime correctness, pedagogy outcomes or accessibility conformance.
+- Exact tool behavior and setup depend on the user’s environment; report unresolved dependencies and checks honestly.

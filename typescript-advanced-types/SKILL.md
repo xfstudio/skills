@@ -1,6 +1,9 @@
 ---
 name: typescript-advanced-types
-description: Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, and utility types for building type-safe applications. Use when implementing complex type logic, creating reusable type utilities, or ensuring compile-time type safety in TypeScript projects.
+description: "Comprehensive guidance for mastering TypeScript's advanced type system including generics, conditional types, mapped types, template literal types, and utility types for building robust, type-safe applications."
+risk: safe
+source: community
+date_added: "2026-02-27"
 ---
 
 # TypeScript Advanced Types
@@ -33,3 +36,14 @@ Comprehensive guidance for mastering TypeScript's advanced type system including
 ## Resources
 
 - `resources/implementation-playbook.md` for detailed patterns and examples.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Example
+
+Use `Expect<AssertEqual<Result, Expected>>` for a positive type assertion and
+`@ts-expect-error` for an intentional rejected call. Also validate API JSON at
+runtime; a generic response type does not inspect the returned object.

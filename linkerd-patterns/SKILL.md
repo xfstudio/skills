@@ -1,6 +1,9 @@
 ---
 name: linkerd-patterns
-description: Implement Linkerd service mesh patterns for lightweight, security-focused service mesh deployments. Use when setting up Linkerd, configuring traffic policies, or implementing zero-trust networking with minimal overhead.
+description: "Production patterns for Linkerd service mesh - the lightweight, security-first service mesh for Kubernetes."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # Linkerd Patterns
@@ -17,7 +20,6 @@ Production patterns for Linkerd service mesh - the lightweight, security-first s
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -36,7 +38,7 @@ Production patterns for Linkerd service mesh - the lightweight, security-first s
 ┌─────────────────────────────────────────────┐
 │                Control Plane                 │
 │  ┌─────────┐ ┌──────────┐ ┌──────────────┐ │
-│  │ destiny │ │ identity │ │ proxy-inject │ │
+│  │ destination │ │ identity │ │ proxy-inject │ │
 │  └─────────┘ └──────────┘ └──────────────┘ │
 └─────────────────────────────────────────────┘
                       │
@@ -61,13 +63,24 @@ Production patterns for Linkerd service mesh - the lightweight, security-first s
 | **Server** | Define server-side policies |
 | **ServerAuthorization** | Access control policies |
 
+## Version and deployment boundaries
+
+Examples mix version-specific APIs and partial manifests. Check the installed Linkerd/Kubernetes CRDs and supported Gateway API/SMI versions before rendering or applying; the Deployment fragment omits required selectors/containers. mTLS protects eligible meshed traffic, not all traffic automatically; verify injection, identities and explicit authorization. The broad unauthenticated CIDR example requires an intentional approved exception. Pin/review installer and image versions, preview rendered changes against the exact context/namespace, and preserve rollout/rollback access. Tap/log output may disclose sensitive traffic.
+
 ## Templates
 
 ### Template 1: Mesh Installation
 
 ```bash
 # Install CLI
-curl --proto '=https' --tlsv1.2 -sSfL https://run.linkerd.io/install | sh
+brew install linkerd
+
+# Alternative: download the official installer, inspect it, then execute it
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "$tmpdir"' EXIT
+curl --proto '=https' --tlsv1.2 -sSfL https://run.linkerd.io/install -o "$tmpdir/linkerd-install.sh"
+cat "$tmpdir/linkerd-install.sh"  # review the full installer before executing
+sh "$tmpdir/linkerd-install.sh"
 
 # Validate cluster
 linkerd check --pre
@@ -224,14 +237,14 @@ spec:
   parentRefs:
     - name: my-service
       kind: Service
-      group: core
+      group: ""
       port: 8080
   rules:
     - matches:
         - path:
             type: PathPrefix
             value: /api/v2
-        - headers:
+          headers:
             - name: x-api-version
               value: v2
       backendRefs:
@@ -319,3 +332,8 @@ linkerd viz tap deploy/my-app --to deploy/my-backend
 - [Linkerd Documentation](https://linkerd.io/2.14/overview/)
 - [Service Profiles](https://linkerd.io/2.14/features/service-profiles/)
 - [Authorization Policy](https://linkerd.io/2.14/features/server-policy/)
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -1,6 +1,9 @@
 ---
 name: python-testing-patterns
-description: Implement comprehensive testing strategies with pytest, fixtures, mocking, and test-driven development. Use when writing Python tests, setting up test suites, or implementing testing best practices.
+description: "Implement comprehensive testing strategies with pytest, fixtures, mocking, and test-driven development. Use when writing Python tests, setting up test suites, or implementing testing best practices."
+risk: safe
+source: community
+date_added: "2026-02-27"
 ---
 
 # Python Testing Patterns
@@ -35,3 +38,9 @@ Comprehensive guide to implementing robust testing strategies in Python using py
 ## Resources
 
 - `resources/implementation-playbook.md` for detailed patterns and examples.
+- For invariant-driven fuzzing, Hypothesis strategies, shrinking, and deterministic CI seeds, see [Property-Based Testing](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/property-based-testing/SKILL.md).
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -1,6 +1,9 @@
 ---
 name: javascript-testing-patterns
-description: Implement comprehensive testing strategies using Jest, Vitest, and Testing Library for unit tests, integration tests, and end-to-end testing with mocking, fixtures, and test-driven development. Use when writing JavaScript/TypeScript tests, setting up test infrastructure, or implementing TDD/BDD workflows.
+description: "Comprehensive guide for implementing robust testing strategies in JavaScript/TypeScript applications using modern testing frameworks and best practices."
+risk: safe
+source: community
+date_added: "2026-02-27"
 ---
 
 # JavaScript Testing Patterns
@@ -32,4 +35,11 @@ Comprehensive guide for implementing robust testing strategies in JavaScript/Typ
 
 ## Resources
 
+The bundled playbook contains illustrative fragments, not a tested project. Verify the selected framework’s version/configuration and isolate databases/network effects before executing tests; repository tests can run arbitrary code.
+
 - `resources/implementation-playbook.md` for detailed patterns and examples.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

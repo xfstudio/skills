@@ -1,6 +1,9 @@
 ---
 name: on-call-handoff-patterns
-description: Master on-call shift handoffs with context transfer, escalation procedures, and documentation. Use when transitioning on-call responsibilities, documenting shift summaries, or improving on-call processes.
+description: "Effective patterns for on-call shift transitions, ensuring continuity, context transfer, and reliable incident response across shifts."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # On-Call Handoff Patterns
@@ -17,7 +20,7 @@ Effective patterns for on-call shift transitions, ensuring continuity, context t
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
+- Use the handoff templates below and retain only facts verified for the declared shift.
 
 ## Use this skill when
 
@@ -57,9 +60,11 @@ Incoming:
 
 ## Templates
 
+The names, dates, incidents and numbers below are synthetic examples. Replace them with verified shift evidence, preserve unknowns, and redact sensitive records. Draft the handoff by default; posting messages, changing paging routes, testing notifications or applying remediation requires authorization for the exact target. Do not run production commands merely to complete the template.
+
 ### Template 1: Shift Handoff Document
 
-```markdown
+````markdown
 # On-Call Handoff: Platform Team
 
 **Outgoing**: @alice (2024-01-15 to 2024-01-22)
@@ -156,7 +161,7 @@ No active incidents at handoff time.
 
 ### 2. Flaky Integration Test
 **Issue**: `test_payment_flow` fails intermittently in CI
-**Workaround**: Re-run failed job (usually passes on retry)
+**Workaround**: Record the flaky failure and retry policy; retain the first failure and assign a root-cause investigation. A passing retry does not resolve the defect.
 **Ticket**: ENG-1200 (P2)
 
 ---
@@ -195,8 +200,8 @@ kubectl get events --sort-by='.lastTimestamp' | tail -20
 # Database connections
 psql -c "SELECT count(*) FROM pg_stat_activity;"
 
-# Clear cache (emergency only)
-redis-cli FLUSHDB
+# Inspect the already authorized cache instance without deleting data
+redis-cli INFO memory
 ```
 
 ### Important Links
@@ -224,7 +229,7 @@ redis-cli FLUSHDB
 - [ ] Verify Slack notifications working
 - [ ] Check VPN/access working
 - [ ] Review critical dashboards
-```
+````
 
 ### Template 2: Quick Handoff (Async)
 
@@ -451,3 +456,8 @@ I'll be available on Slack until 17:00 today.
 - [Google SRE - Being On-Call](https://sre.google/sre-book/being-on-call/)
 - [PagerDuty On-Call Guide](https://www.pagerduty.com/resources/learn/on-call-management/)
 - [Increment On-Call Issue](https://increment.com/on-call/)
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

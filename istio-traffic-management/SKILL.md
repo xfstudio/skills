@@ -1,6 +1,9 @@
 ---
 name: istio-traffic-management
-description: Configure Istio traffic management including routing, load balancing, circuit breakers, and canary deployments. Use when implementing service mesh traffic policies, progressive delivery, or resilience patterns.
+description: "Comprehensive guide to Istio traffic management for production service mesh deployments."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # Istio Traffic Management
@@ -17,7 +20,6 @@ Comprehensive guide to Istio traffic management for production service mesh depl
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -335,3 +337,10 @@ istioctl proxy-config log deploy/my-app --level debug
 - [Istio Traffic Management](https://istio.io/latest/docs/concepts/traffic-management/)
 - [Virtual Service Reference](https://istio.io/latest/docs/reference/config/networking/virtual-service/)
 - [Destination Rule Reference](https://istio.io/latest/docs/reference/config/networking/destination-rule/)
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+Before applying templates, verify the installed CRDs/API version, namespace, subset labels and gateway secret scope, then run the available schema/analyze checks and stage a bounded canary with rollback. Fault injection and debug logging need the authorized environment and duration. Mirroring duplicates requests: isolate writes and notifications in the mirror destination, redact sensitive data, and start below 100%. Retry only operations whose semantics tolerate replay.

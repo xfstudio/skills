@@ -1,7 +1,9 @@
 ---
 name: react-patterns
-description: Modern React patterns and principles. Hooks, composition, performance, TypeScript best practices.
-allowed-tools: Read, Write, Edit, Glob, Grep
+description: "Modern React patterns and principles. Hooks, composition, performance, TypeScript best practices."
+risk: safe
+source: community
+date_added: "2026-02-27"
 ---
 
 # React Patterns
@@ -43,7 +45,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep
 
 ### Hook Rules
 
-- Hooks at top level only
+- Hooks at top level only; React’s `use` API is an exception that can be called in loops/conditions inside a component or Hook (not in try/catch); see [use](https://react.dev/reference/react/use)
 - Same order every render
 - Custom hooks start with "use"
 - Clean up effects on unmount
@@ -81,6 +83,8 @@ allowed-tools: Read, Write, Edit, Glob, Grep
 | **use** | Read resources in render |
 
 ### Compiler Benefits
+
+These apply when React Compiler is installed and enabled in the build, not automatically on upgrading to React 19; see [installation](https://react.dev/learn/react-compiler/installation).
 
 - Automatic memoization
 - Less manual useMemo/useCallback
@@ -189,10 +193,32 @@ allowed-tools: Read, Write, Edit, Glob, Grep
 |----------|-------|
 | Prop drilling deep | Use context |
 | Giant components | Split smaller |
-| useEffect for everything | Server components |
+| useEffect for everything | Derive values during render; reserve effects for external synchronization and use server components only in a supporting framework |
 | Premature optimization | Profile first |
 | Index as key | Stable unique ID |
 
 ---
 
+## 11. File Structure
+
+<img width="1150" height="1438" alt="image" src="https://github.com/user-attachments/assets/10369698-472c-4695-a494-2c0672103aa1" />
+
+Use this image as a reference for a better file structure of the project
+
+---
+
 > **Remember:** React is about composition. Build small, combine thoughtfully.
+
+## When to Use
+This skill is applicable to execute the workflow or actions described in the overview.
+
+## Example
+
+**User request:**
+
+> Use @react-patterns for this task: Modern React patterns and principles.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

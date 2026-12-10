@@ -1,21 +1,16 @@
 ---
 name: context-optimization
-description: "Apply compaction, masking, and caching strategies"
-source: "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/main/skills/context-optimization"
-risk: safe
+description: "Context optimization extends the effective capacity of limited context windows through strategic compression, masking, caching, and partitioning. The goal is not to magically increase context windows but to make better use of available capacity."
+risk: none
+source: community
+date_added: "2026-01-30"
 ---
 
-## When to Use This Skill
-
-Apply compaction, masking, and caching strategies
-
-Use this skill when working with apply compaction, masking, and caching strategies.
 # Context Optimization Techniques
 
-Context optimization extends the effective capacity of limited context windows through strategic compression, masking, caching, and partitioning. The goal is not to magically increase context windows but to make better use of available capacity. Effective optimization can double or triple effective context capacity without requiring larger models or longer contexts.
+Context optimization extends the effective capacity of limited context windows through strategic compression, masking, caching, and partitioning. The goal is not to magically increase context windows but to make better use of available capacity. Effectiveness depends on task/workload and must be measured; compression can lose critical information.
 
-## When to Activate
-
+## When to Use
 Activate this skill when:
 - Context limits constrain task complexity
 - Optimizing for cost reduction (fewer tokens = lower costs)
@@ -49,7 +44,7 @@ Tool outputs: Preserve key findings, metrics, and conclusions. Remove verbose ra
 
 Conversational turns: Preserve key decisions, commitments, and context shifts. Remove filler and back-and-forth.
 
-Retrieved documents: Preserve key facts and claims. Remove supporting evidence and elaboration.
+Retrieved documents: Preserve key facts, uncertainty and source pointers so claims remain auditable; retain exact evidence needed for current decisions.
 
 ### Observation Masking
 
@@ -97,6 +92,10 @@ Design explicit context budgets. Allocate tokens to categories: system prompt, t
 **Trigger-Based Optimization**
 Monitor signals for optimization triggers: token utilization above 80%, degradation indicators, and performance drops. Apply appropriate optimization techniques based on context composition.
 
+## Preservation boundaries
+
+Do not discard authorization, user constraints, unresolved blockers, failed checks or source identities when summarizing. Keep stable references to full evidence and distinguish files actually read from summaries. Honor host instruction hierarchy and data retention; context optimization cannot rewrite system/developer rules or authorize extra agents. Provider prompt caching may reduce billed/compute work without increasing the model context limit.
+
 ## Practical Guidance
 
 ### Optimization Decision Framework
@@ -115,7 +114,7 @@ What to apply:
 
 ### Performance Considerations
 
-Compaction should achieve 50-70% token reduction with less than 5% quality degradation. Masking should achieve 60-80% reduction in masked observations. Cache optimization should achieve 70%+ hit rate for stable workloads.
+Set workload-specific token, latency and quality targets from a measured baseline. No fixed reduction, quality-loss or cache-hit target is established by this file.
 
 Monitor and iterate on optimization strategies based on measured effectiveness.
 
@@ -164,7 +163,7 @@ This skill builds on context-fundamentals and context-degradation. It connects t
 ## References
 
 Internal reference:
-- [Optimization Techniques Reference](./references/optimization_techniques.md) - Detailed technical reference
+- Optimization Techniques Reference - Detailed technical reference
 
 Related skills in this collection:
 - context-fundamentals - Context basics
@@ -184,3 +183,8 @@ External resources:
 **Last Updated**: 2025-12-20
 **Author**: Agent Skills for Context Engineering Contributors
 **Version**: 1.0.0
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

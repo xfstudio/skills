@@ -1,8 +1,9 @@
 ---
 name: conductor-manage
 description: "Manage track lifecycle: archive, restore, delete, rename, and cleanup"
-metadata:
-  argument-hint: "[--archive | --restore | --delete | --rename | --list | --cleanup]"
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # Track Manager
@@ -23,6 +24,9 @@ Manage the complete track lifecycle including archiving, restoring, deleting, re
 
 ## Instructions
 
+- Detailed path/transaction safeguards in the playbook apply to every mutation. Preserve prior status and unknown metadata fields; restoration must not falsely complete an abandoned track.
+- Preview the exact affected paths and preserve unrelated staged work; do not use broad staging or assume a failed multi-file operation rolled back.
+
 - Verify `conductor/` structure and required files before proceeding.
 - Determine the operation mode from arguments or interactive prompts.
 - Confirm destructive actions (delete/cleanup) before applying.
@@ -37,3 +41,8 @@ Manage the complete track lifecycle including archiving, restoring, deleting, re
 ## Resources
 
 - `resources/implementation-playbook.md` for detailed modes, prompts, and workflows.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

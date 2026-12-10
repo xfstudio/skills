@@ -1,6 +1,9 @@
 ---
 name: vector-database-engineer
 description: "Expert in vector databases, embedding strategies, and semantic search implementation. Masters Pinecone, Weaviate, Qdrant, Milvus, and pgvector for RAG applications, recommendation systems, and similar"
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # Vector Database Engineer
@@ -51,10 +54,21 @@ Expert in vector databases, embedding strategies, and semantic search implementa
 
 ## Best Practices
 
-- Choose embedding dimensions based on use case (384-1536)
+- Use the chosen model’s documented output dimensions; confirm database/index support and reindex on incompatible model changes
 - Implement proper chunking with overlap
 - Use metadata filtering to reduce search space
 - Monitor embedding drift over time
 - Plan for index rebuilding
 - Cache frequent queries
 - Test recall vs latency tradeoffs
+
+## Example
+
+**User request:**
+
+> Build RAG (Retrieval Augmented Generation) systems.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -1,7 +1,9 @@
 ---
 name: game-art
-description: Game art principles. Visual style selection, asset pipeline, animation workflow.
-allowed-tools: Read, Glob, Grep
+description: "Game art principles. Visual style selection, asset pipeline, animation workflow."
+risk: none
+source: community
+date_added: "2026-02-27"
 ---
 
 # Game Art Principles
@@ -94,7 +96,7 @@ What feeling should the game evoke?
 
 ## 4. Animation Principles
 
-### The 12 Principles (Applied to Games)
+### Selected Animation Principles (Applied to Games)
 
 | Principle | Game Application |
 |-----------|------------------|
@@ -135,8 +137,8 @@ What feeling should the game evoke?
 
 Choose a base unit and stick to it:
 - Pixel art: Work at 1x, scale up (never down)
-- HD art: Define DPI, maintain ratio
-- 3D: 1 unit = 1 meter (industry standard)
+- HD screen art: define pixel dimensions, intended display scale and aspect ratio; DPI metadata alone does not determine on-screen size
+- 3D: record and convert the tool/engine unit convention (some use centimeters); validate imported scale against a known physical dimension
 
 ---
 
@@ -183,3 +185,11 @@ assets/
 ---
 
 > **Remember:** Art serves gameplay. If it doesn't help the player, it's decoration.
+
+## When to Use
+This skill is applicable to execute the workflow or actions described in the overview.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -1,13 +1,9 @@
 ---
 name: c4-context
-description: Expert C4 Context-level documentation specialist. Creates
-  high-level system context diagrams, documents personas, user journeys, system
-  features, and external dependencies. Synthesizes container and component
-  documentation with system documentation to create comprehensive context-level
-  architecture. Use when creating the highest-level C4 system context
-  documentation.
-metadata:
-  model: sonnet
+description: Expert C4 Context-level documentation specialist. Creates high-level system context diagrams, documents personas, user journeys, system features, and external dependencies.
+risk: none
+source: community
+date_added: '2026-02-27'
 ---
 
 # C4 Context Level: System Context
@@ -27,7 +23,6 @@ metadata:
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## System Overview
 
@@ -86,9 +81,8 @@ metadata:
 
 ## Related Documentation
 
-- [Container Documentation](./c4-container.md)
-- [Component Documentation](./c4-component.md)
-```
+- Container Documentation
+- Component Documentation
 
 ## Context Diagram Template
 
@@ -148,3 +142,8 @@ When creating context documentation, provide:
 - Links to container and component documentation
 - Stakeholder-friendly documentation understandable by non-technical audiences
 - Consistent documentation format
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

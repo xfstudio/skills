@@ -1,6 +1,9 @@
 ---
 name: bazel-build-optimization
-description: Optimize Bazel builds for large-scale monorepos. Use when configuring Bazel, implementing remote execution, or optimizing build performance for enterprise codebases.
+description: "Optimize Bazel builds for large-scale monorepos. Use when configuring Bazel, implementing remote execution, or optimizing build performance for enterprise codebases."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # Bazel Build Optimization
@@ -17,7 +20,6 @@ Production patterns for Bazel in large-scale monorepos.
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -58,6 +60,10 @@ workspace/
 | **Label** | Target identifier `//path/to:target` |
 | **Rule** | Defines how to build a target |
 | **Aspect** | Cross-cutting build behavior |
+
+## Version and remote-execution boundaries
+
+Templates are historical fragments, not a runnable workspace: verify the pinned Bazel major, Bzlmod versus legacy WORKSPACE support, all rule repositories/toolchains and real archive checksums. The snippets omit rules_ts, rules_jest and pip setup; do not invent those dependencies or accept `sha256="..."`. Remote cache/execution and build-event backends can receive source, environment and artifacts; require approved endpoints, TLS, scoped credentials and separate write trust for untrusted PRs. A build itself executes repository rules/actions. Record cold/warm cache state and equivalent targets before claiming speedup; query output counts packages, not total action nodes.
 
 ## Templates
 
@@ -395,3 +401,8 @@ bazel build //... --notrack_incremental_state
 - [Bazel Documentation](https://bazel.build/docs)
 - [Bazel Remote Execution](https://bazel.build/docs/remote-execution)
 - [rules_js](https://github.com/aspect-build/rules_js)
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

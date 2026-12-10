@@ -158,7 +158,7 @@ function SearchScreen() {
     items.filter(item =>
       item.name.toLowerCase().includes(debouncedSearch.toLowerCase())
     ),
-    [debouncedSearch]
+    [items, debouncedSearch]
   );
 
   return <FlatList data={filteredItems} />;
@@ -208,7 +208,7 @@ function SearchResults({ search, items }) {
   if (search && filtered.length === 0) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Text style={{ color: PlatformColor("secondaryLabel") }}>
+        <Text style={{ color: colors.secondaryLabel }}>
           No results for "{search}"
         </Text>
       </View>
@@ -231,11 +231,11 @@ function SearchScreen() {
   if (!search && recentSearches.length > 0) {
     return (
       <View>
-        <Text style={{ color: PlatformColor("secondaryLabel") }}>
+        <Text style={{ color: colors.secondaryLabel }}>
           Recent Searches
         </Text>
         {recentSearches.map((term) => (
-          <Pressable key={term} onPress={() => /* apply search */}>
+          <Pressable key={term} onPress={() => { /* apply search */ }}>
             <Text>{term}</Text>
           </Pressable>
         ))}
@@ -246,3 +246,5 @@ function SearchScreen() {
   return <SearchResults search={search} />;
 }
 ```
+
+Memoize the options passed to useSearch to avoid re-registering header handlers on each render. Examples omit renderItem/data wiring; do not log private search input in production.

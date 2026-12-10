@@ -1,11 +1,9 @@
 ---
 name: multi-agent-brainstorming
-description: >
-  Use this skill when a design or idea requires higher confidence,
-  risk reduction, or formal review. This skill orchestrates a
-  structured, sequential multi-agent design review where each agent
-  has a strict, non-overlapping role. It prevents blind spots,
-  false confidence, and premature convergence.
+description: "Simulate a structured peer-review process using multiple specialized agents to validate designs, surface hidden assumptions, and identify failure modes before implementation."
+risk: none
+source: community
+date_added: "2026-02-27"
 ---
 
 # Multi-Agent Brainstorming (Structured Design Review)
@@ -26,6 +24,8 @@ This is **not parallel brainstorming**.
 It is **sequential design review with enforced roles**.
 
 ---
+
+Distinguish actual independently invoked reviewers from one model simulating roles; never claim independent consensus from a role-play. Use only available host agents within authorized delegation scope. Set a maximum review/revision budget and end with APPROVED, REVISE or REJECT plus unresolved issues if convergence fails; missing reviewers cannot be counted as invoked. This review does not authorize implementation or safety certification.
 
 ## Operating Model
 
@@ -218,7 +218,7 @@ You may exit multi-agent brainstorming **only when all are true**:
 - All objections are resolved or explicitly rejected
 - Decision Log is complete
 - Arbiter has declared the design acceptable
-- 
+
 If any criterion is unmet:
 - Continue review
 - Do NOT proceed to implementation
@@ -254,3 +254,16 @@ This skill exists to answer one question with confidence:
 
 If the answer is unclear, **do not exit this skill**.
 
+## When to Use
+This skill is applicable to execute the workflow or actions described in the overview.
+
+## Example
+
+**User request:**
+
+> Use @multi-agent-brainstorming for this task: Simulate a structured peer-review process using multiple specialized agents to validate designs, surface hidden assumptions, and identify failure modes before implementation.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

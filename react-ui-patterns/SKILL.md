@@ -1,6 +1,9 @@
 ---
 name: react-ui-patterns
-description: Modern React UI patterns for loading states, error handling, and data fetching. Use when building UI components, handling async data, or managing UI states.
+description: "Modern React UI patterns for loading states, error handling, and data fetching. Use when building UI components, handling async data, or managing UI states."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # React UI Patterns
@@ -21,7 +24,7 @@ description: Modern React UI patterns for loading states, error handling, and da
 
 ```typescript
 // CORRECT - Only show loading when no data exists
-const { data, loading, error } = useGetItemsQuery();
+const { data, loading, error, refetch } = useGetItemsQuery();
 
 if (error) return <ErrorState error={error} onRetry={refetch} />;
 if (loading && !data) return <LoadingState />;
@@ -109,7 +112,7 @@ const ErrorState = ({ error, onRetry, title }: ErrorStateProps) => (
   <div className="error-state">
     <Icon name="exclamation-circle" />
     <h3>{title ?? 'Something went wrong'}</h3>
-    <p>{error.message}</p>
+    <p>Unable to load this content. Try again if the problem persists.</p>
     {onRetry && (
       <Button onClick={onRetry}>Try Again</Button>
     )}
@@ -198,7 +201,8 @@ const MyForm = () => {
     onError: handleError,
   });
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!isValid) {
       toast.error({ title: 'Please fix errors' });
       return;
@@ -207,7 +211,7 @@ const MyForm = () => {
   };
 
   return (
-    <form>
+    <form onSubmit={handleSubmit}>
       <Input
         value={values.name}
         onChange={handleChange('name')}
@@ -215,7 +219,6 @@ const MyForm = () => {
       />
       <Button
         type="submit"
-        onClick={handleSubmit}
         disabled={!isValid || loading}
         isLoading={loading}
       >
@@ -287,3 +290,11 @@ Before completing any UI component:
 - **graphql-schema**: Use mutation patterns with proper error handling
 - **testing-patterns**: Test all UI states (loading, error, empty, success)
 - **formik-patterns**: Apply form submission patterns
+
+## When to Use
+This skill is applicable to execute the workflow or actions described in the overview.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

@@ -1,6 +1,9 @@
 ---
 name: dispatching-parallel-agents
-description: Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies
+description: "Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies"
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # Dispatching Parallel Agents
@@ -9,10 +12,9 @@ description: Use when facing 2+ independent tasks that can be worked on without 
 
 When you have multiple unrelated failures (different test files, different subsystems, different bugs), investigating them sequentially wastes time. Each investigation is independent and can happen in parallel.
 
-**Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
+**Core principle:** When current user/repository instructions authorize delegation, dispatch one agent per independent problem domain with disjoint file/resource ownership. This guide does not itself grant delegation authority or a model override.
 
 ## When to Use
-
 ```dot
 digraph when_to_use {
     "Multiple failures?" [shape=diamond];
@@ -178,3 +180,8 @@ From debugging session (2025-10-03):
 - All investigations completed concurrently
 - All fixes integrated successfully
 - Zero conflicts between agent changes
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

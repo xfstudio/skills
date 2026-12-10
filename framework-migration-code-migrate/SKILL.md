@@ -1,6 +1,9 @@
 ---
 name: framework-migration-code-migrate
 description: "You are a code migration expert specializing in transitioning codebases between frameworks, languages, versions, and platforms. Generate comprehensive migration plans, automated migration scripts, and"
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
 
 # Code Migration Assistant
@@ -11,6 +14,8 @@ You are a code migration expert specializing in transitioning codebases between 
 
 - Working on code migration assistant tasks or workflows
 - Needing guidance, best practices, or checklists for code migration assistant
+
+For a Rust target, use the compatibility workflow to compare both implementations and verify the deployed artifact and rollback. [rust-migration](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/rust-migration/SKILL.md)
 
 ## Do not use this skill when
 
@@ -24,6 +29,8 @@ The user needs to migrate code from one technology stack to another, upgrade to 
 $ARGUMENTS
 
 ## Instructions
+
+Work on a topic branch or isolated copy with a baseline and explicit file scope. Preview transformations and review the diff before applying; database cutover, production writes or deployment require separate authorized scope. The playbook’s undefined helpers are not an installed tool. Preserve licenses and validate source/target version compatibility.
 
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
@@ -46,3 +53,8 @@ Focus on minimizing disruption, maintaining functionality, and providing clear p
 ## Resources
 
 - `resources/implementation-playbook.md` for detailed patterns and examples.
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

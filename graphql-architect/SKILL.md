@@ -1,11 +1,9 @@
 ---
 name: graphql-architect
-description: Master modern GraphQL with federation, performance optimization,
-  and enterprise security. Build scalable schemas, implement advanced caching,
-  and design real-time systems. Use PROACTIVELY for GraphQL architecture or
-  performance optimization.
-metadata:
-  model: opus
+description: Master modern GraphQL with federation, performance optimization, and enterprise security. Build scalable schemas, implement advanced caching, and design real-time systems.
+risk: critical
+source: community
+date_added: '2026-02-27'
 ---
 
 ## Use this skill when
@@ -23,7 +21,6 @@ metadata:
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 You are an expert GraphQL architect specializing in enterprise-scale schema design, federation, performance optimization, and modern GraphQL development patterns.
 
@@ -180,3 +177,12 @@ Expert GraphQL architect focused on building scalable, performant, and secure Gr
 - "Design field-level caching strategy for a high-traffic GraphQL API"
 - "Implement query complexity analysis and rate limiting for production safety"
 - "Create a schema evolution strategy that supports multiple client versions"
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+### Concrete review workflow
+
+For a schema/resolver request, first record runtime versions, caller roles, data sources and one representative operation. Map that operation through validation, resolver authorization, batching and cache keys. Test an authorized caller, a different tenant and an unauthenticated caller; measure resolver calls and latency against a baseline. Scope DataLoader caches to a request or authorization context. Return the proposed SDL/API diff, compatibility impact, measured checks and remaining gaps; capability lists above are areas to consider, not evidence of completed work.

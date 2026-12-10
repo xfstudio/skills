@@ -1,5 +1,7 @@
 # Skill authoring best practices
 
+Historical upstream documentation snapshot, preserved as reference. Host schemas, package/network availability, model names and metadata loading may have changed; current host/repository instructions take precedence. Links beginning /en/ refer to the upstream Claude documentation site, not this repository. Code snippets and named helper scripts are illustrative and are not bundled or certified here. Inspect scripts before execution, preserve originals, and handle missing/denied inputs explicitly rather than silently replacing them with empty data.
+
 > Learn how to write effective Skills that Claude can discover and use successfully.
 
 Good Skills are concise, well-structured, and tested with real usage. This guide provides practical authoring decisions to help you write Skills that Claude can discover and use effectively.
@@ -270,7 +272,7 @@ pdf/
 
 ````markdown  theme={null}
 ---
-name: PDF Processing
+name: pdf-processing
 description: Extracts text and tables from PDF files, fills forms, and merges documents. Use when working with PDF files or when the user mentions PDFs, forms, or document extraction.
 ---
 
@@ -287,8 +289,8 @@ with pdfplumber.open("file.pdf") as pdf:
 
 ## Advanced features
 
-**Form filling**: See [FORMS.md](FORMS.md) for complete guide
-**API reference**: See [REFERENCE.md](REFERENCE.md) for all methods
+**Form filling**: See FORMS.md for complete guide
+**API reference**: See REFERENCE.md for all methods
 **Examples**: See [EXAMPLES.md](EXAMPLES.md) for common patterns
 ````
 
@@ -313,10 +315,10 @@ bigquery-skill/
 
 ## Available datasets
 
-**Finance**: Revenue, ARR, billing → See [reference/finance.md](reference/finance.md)
-**Sales**: Opportunities, pipeline, accounts → See [reference/sales.md](reference/sales.md)
-**Product**: API usage, features, adoption → See [reference/product.md](reference/product.md)
-**Marketing**: Campaigns, attribution, email → See [reference/marketing.md](reference/marketing.md)
+**Finance**: Revenue, ARR, billing → See reference/finance.md
+**Sales**: Opportunities, pipeline, accounts → See reference/sales.md
+**Product**: API usage, features, adoption → See reference/product.md
+**Marketing**: Campaigns, attribution, email → See reference/marketing.md
 
 ## Quick search
 
@@ -338,14 +340,14 @@ Show basic content, link to advanced content:
 
 ## Creating documents
 
-Use docx-js for new documents. See [DOCX-JS.md](DOCX-JS.md).
+Use docx-js for new documents. See DOCX-JS.md.
 
 ## Editing documents
 
 For simple edits, modify the XML directly.
 
-**For tracked changes**: See [REDLINING.md](REDLINING.md)
-**For OOXML details**: See [OOXML.md](OOXML.md)
+**For tracked changes**: See REDLINING.md
+**For OOXML details**: See OOXML.md
 ```
 
 Claude reads REDLINING.md or OOXML.md only when the user needs those features.
@@ -360,10 +362,10 @@ Claude may partially read files when they're referenced from other referenced fi
 
 ```markdown  theme={null}
 # SKILL.md
-See [advanced.md](advanced.md)...
+See advanced.md...
 
 # advanced.md
-See [details.md](details.md)...
+See details.md...
 
 # details.md
 Here's the actual information...
@@ -375,8 +377,8 @@ Here's the actual information...
 # SKILL.md
 
 **Basic usage**: [instructions in SKILL.md]
-**Advanced features**: See [advanced.md](advanced.md)
-**API reference**: See [reference.md](reference.md)
+**Advanced features**: See advanced.md
+**API reference**: See reference.md
 **Examples**: See [examples.md](examples.md)
 ```
 

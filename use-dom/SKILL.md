@@ -1,8 +1,13 @@
 ---
 name: use-dom
 description: Use Expo DOM components to run web code in a webview on native and as-is on web. Migrate web code to native incrementally.
-version: 1.0.0
+risk: critical
+source: https://github.com/expo/skills/tree/main/plugins/expo/skills/use-dom
+source_repo: expo/skills
+source_type: official
+date_added: 2026-07-01
 license: MIT
+license_source: https://github.com/expo/skills/blob/main/LICENSE
 ---
 
 ## What are DOM Components?
@@ -60,7 +65,7 @@ export default function WebChart({
 1. **Must have `'use dom';` directive** at the top of the file
 2. **Single default export** — One React component per file
 3. **Own file** — Cannot be defined inline or combined with native components
-4. **Serializable props only** — Strings, numbers, booleans, arrays, plain objects
+4. **Serializable data props** — Strings, numbers, booleans, arrays, plain objects; supported async native-action callbacks are the explicit exception below
 5. **Include CSS in the component file** — DOM components run in isolated context
 
 ## The `dom` Prop
@@ -407,6 +412,8 @@ export default function HomeScreen() {
 
 On web, the `dom` prop is ignored since no webview is needed.
 
+Validate and authorize native bridge actions in the native handler, even when TypeScript types match; compromised web content must not gain arbitrary filesystem/network/account access. Restrict navigation and remote embeds, sanitize untrusted HTML, and keep secrets outside DOM props/bundles/logs. Web libraries still depend on target WebView APIs and bundler support, so “any web library” is not a compatibility guarantee. Keep test-only saveData logging free of personal content and verify all actual target platforms.
+
 ## Tips
 
 - DOM components hot reload during development
@@ -415,3 +422,9 @@ On web, the `dom` prop is ignored since no webview is needed.
 - Test on all platforms — web rendering may differ slightly from native webviews
 - Large DOM components may impact performance — profile if needed
 - The webview has its own JavaScript context — cannot directly share state with native
+
+## Limitations
+
+- Use this skill only when the task clearly matches its upstream product or API scope.
+- Verify commands, API behavior, pricing, quotas, credentials, and deployment effects against current official documentation before making changes.
+- Do not treat generated examples as a substitute for environment-specific tests, security review, or user approval for destructive or costly actions.

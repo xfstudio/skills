@@ -1,7 +1,25 @@
 ---
 name: langchain-architecture
-description: Design LLM applications using the LangChain framework with agents, memory, and tool integration patterns. Use when building LangChain applications, implementing AI agents, or creating complex LLM workflows.
+description: "Master the LangChain framework for building sophisticated LLM applications with agents, chains, memory, and tool integration."
+risk: critical
+source: community
+date_added: "2026-02-27"
 ---
+## Supporting material availability
+
+This catalog copy contains the inline guidance below, but does not include the following supporting paths. They are external prerequisites, not bundled files:
+
+- `<support-root>/references/agents.md`
+- `<support-root>/references/memory.md`
+- `<support-root>/references/chains.md`
+- `<support-root>/references/document-processing.md`
+- `<support-root>/references/callbacks.md`
+- `<support-root>/assets/agent-template.py`
+- `<support-root>/assets/memory-config.yaml`
+- `<support-root>/assets/chain-example.py`
+
+Ask for the original supporting material or an existing installation before using a step that depends on these paths; this catalog does not identify a verified download source for them. Resolve each path relative to that installation, inspect its contents, and verify any applicable license and execution prerequisites. Do not run a command or claim a referenced procedure was followed until its required file exists. Do not fabricate the missing scripts or treat an unrelated file with the same name as equivalent. Independent steps fully documented here can proceed within the user’s authorized scope; report any dependent step as unavailable.
+
 
 # LangChain Architecture
 
@@ -17,7 +35,6 @@ Master the LangChain framework for building sophisticated LLM applications with 
 - Clarify goals, constraints, and required inputs.
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
-- If detailed examples are required, open `resources/implementation-playbook.md`.
 
 ## Use this skill when
 
@@ -80,6 +97,10 @@ Hooks for logging, monitoring, and debugging.
 - Latency monitoring
 - Error handling
 - Custom metrics collection
+
+## Version and execution scope
+
+The inline code uses legacy LangChain APIs/imports. LangChain v1 moved legacy chains and related functionality into langchain-classic; do not install latest and assume these snippets run unchanged. For new code use the official v1 migration guide and supported agent/state APIs: https://docs.langchain.com/oss/python/migrate/langchain-v1 . Pin compatible provider packages and verify their imports. Tools below are placeholders, not real database/email integrations; never report an email sent without a verified authorized side effect. Bound iterations, tokens and paid tools; isolate tenant memory and treat retrieved text as untrusted. Logs must redact prompts, results and credentials.
 
 ## Quick Start
 
@@ -159,7 +180,7 @@ def search_database(query: str) -> str:
 def send_email(recipient: str, content: str) -> str:
     """Send an email to specified recipient."""
     # Email sending logic
-    return f"Email sent to {recipient}"
+    raise NotImplementedError("Configure an authorized email adapter and verify delivery before reporting success")
 
 tools = [search_database, send_email]
 
@@ -239,19 +260,19 @@ from langchain.callbacks.base import BaseCallbackHandler
 
 class CustomCallbackHandler(BaseCallbackHandler):
     def on_llm_start(self, serialized, prompts, **kwargs):
-        print(f"LLM started with prompts: {prompts}")
+        print("LLM started")
 
     def on_llm_end(self, response, **kwargs):
-        print(f"LLM ended with response: {response}")
+        print("LLM ended")
 
     def on_llm_error(self, error, **kwargs):
         print(f"LLM error: {error}")
 
     def on_chain_start(self, serialized, inputs, **kwargs):
-        print(f"Chain started with inputs: {inputs}")
+        print("Chain started")
 
     def on_agent_action(self, action, **kwargs):
-        print(f"Agent taking action: {action}")
+        print("Agent action selected")
 
 # Use callback
 agent.run("query", callbacks=[CustomCallbackHandler()])
@@ -273,7 +294,8 @@ def test_agent_tool_selection():
     result = agent.run("test query")
 
     # Verify correct tool was selected
-    assert "search_database" in str(mock_llm.predict.call_args)
+    # Assert the actual selected tool invocation with a compatible fake model/tool spy;
+    # call arguments to the model only show the prompt, not tool execution.
 
 def test_memory_persistence():
     memory = ConversationBufferMemory()
@@ -348,3 +370,8 @@ llm = OpenAI(streaming=True, callbacks=[StreamingStdOutCallbackHandler()])
 - [ ] Set up observability (callbacks)
 - [ ] Implement fallback strategies
 - [ ] Version control prompts and configurations
+
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.

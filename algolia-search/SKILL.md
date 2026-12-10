@@ -1,66 +1,35 @@
 ---
 name: algolia-search
-description: "Expert patterns for Algolia search implementation, indexing strategies, React InstantSearch, and relevance tuning Use when: adding search to, algolia, instantsearch, search api, search functionality."
+description: Expert patterns for Algolia search implementation, indexing
+  strategies, React InstantSearch, and relevance tuning
+risk: critical
 source: vibeship-spawner-skills (Apache 2.0)
+date_added: 2026-02-27
 ---
 
 # Algolia Search Integration
 
-## Patterns
+Expert patterns for Algolia search implementation, indexing strategies, React InstantSearch, and relevance tuning
 
-### React InstantSearch with Hooks
+## Detailed Guide
 
-Modern React InstantSearch setup using hooks for type-ahead search.
+Read [the detailed guide](references/detailed-guide.md) before executing this skill. It retains the complete procedure and reference material. Treat its safety, prerequisites, and validation requirements as mandatory. For focused work, load the relevant sections; for end-to-end work, read the guide completely.
 
-Uses react-instantsearch-hooks-web package with algoliasearch client.
-Widgets are components that can be customized with classnames.
+## When to Use
+- User mentions or implies: adding search to
+- User mentions or implies: algolia
+- User mentions or implies: instantsearch
+- User mentions or implies: search api
+- User mentions or implies: search functionality
+- User mentions or implies: typeahead
+- User mentions or implies: autocomplete search
+- User mentions or implies: faceted search
+- User mentions or implies: search index
+- User mentions or implies: search as you type
 
-Key hooks:
-- useSearchBox: Search input handling
-- useHits: Access search results
-- useRefinementList: Facet filtering
-- usePagination: Result pagination
-- useInstantSearch: Full state access
+## Limitations
+- Use this skill only when the task clearly matches the scope described above.
+- Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
+- Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
 
-
-### Next.js Server-Side Rendering
-
-SSR integration for Next.js with react-instantsearch-nextjs package.
-
-Use <InstantSearchNext> instead of <InstantSearch> for SSR.
-Supports both Pages Router and App Router (experimental).
-
-Key considerations:
-- Set dynamic = 'force-dynamic' for fresh results
-- Handle URL synchronization with routing prop
-- Use getServerState for initial state
-
-
-### Data Synchronization and Indexing
-
-Indexing strategies for keeping Algolia in sync with your data.
-
-Three main approaches:
-1. Full Reindexing - Replace entire index (expensive)
-2. Full Record Updates - Replace individual records
-3. Partial Updates - Update specific attributes only
-
-Best practices:
-- Batch records (ideal: 10MB, 1K-10K records per batch)
-- Use incremental updates when possible
-- partialUpdateObjects for attribute-only changes
-- Avoid deleteBy (computationally expensive)
-
-
-## ⚠️ Sharp Edges
-
-| Issue | Severity | Solution |
-|-------|----------|----------|
-| Issue | critical | See docs |
-| Issue | high | See docs |
-| Issue | medium | See docs |
-| Issue | medium | See docs |
-| Issue | medium | See docs |
-| Issue | medium | See docs |
-| Issue | medium | See docs |
-| Issue | medium | See docs |
+The bundled examples span client versions and require migration and application integration. Confirm the pinned SDK, least-privilege credentials, private-record policy and task completion behavior before any remote index change.

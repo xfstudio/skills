@@ -1,418 +1,124 @@
 ---
 name: youtube-transcript
-description: Download YouTube video transcripts when user provides a YouTube URL or asks to download/get/fetch a transcript from YouTube. Also use when user wants to transcribe or get captions/subtitles from a YouTube video.
-allowed-tools:
-  - Bash
-  - Read
-  - Write
+description: "Fetch YouTube transcripts through DeepAPI or local fallback tooling and save clean text output."
+category: research
+risk: safe
+source: community
+source_repo: davidondrej/skills
+source_type: community
+date_added: "2026-07-07"
+author: davidondrej
+tags: [youtube, transcripts, research]
+tools: [claude, codex]
+license: "MIT"
+license_source: "https://github.com/davidondrej/skills/blob/main/LICENSE"
 ---
 
-# YouTube Transcript Downloader
+# YouTube Transcript (via DeepAPI, yt-dlp fallback)
 
-This skill helps download transcripts (subtitles/captions) from YouTube videos using yt-dlp.
+## When to Use
 
-## When to Use This Skill
+- Use when the user asks for a YouTube transcript, captions, subtitles, or spoken-content extraction.
+- Use when DeepAPI or a local fallback can fetch the transcript safely.
 
-Activate this skill when the user:
-- Provides a YouTube URL and wants the transcript
-- Asks to "download transcript from YouTube"
-- Wants to "get captions" or "get subtitles" from a video
-- Asks to "transcribe a YouTube video"
-- Needs text content from a YouTube video
+Fetch a YouTube video's transcript and save a clean raw `.txt` file. Primary path is DeepAPI `POST /v1/scrape/youtube/transcript`. It runs server-side, so it avoids the local-IP bot flagging that plagues yt-dlp.
 
-## How It Works
+## Save location
+- If the user is in a real project/working dir → save there.
+- Otherwise (no dir given, or cwd makes no sense) → save to `~/Downloads`.
+- **Always name the file `Channel_Title` with spaces replaced by `_`** (e.g. `David_Ondrej_title_of_video.txt`). If metadata is unavailable, fall back to the video ID.
 
-### Priority Order:
-1. **Check if yt-dlp is installed** - install if needed
-2. **List available subtitles** - see what's actually available
-3. **Try manual subtitles first** (`--write-sub`) - highest quality
-4. **Fallback to auto-generated** (`--write-auto-sub`) - usually available
-5. **Last resort: Whisper transcription** - if no subtitles exist (requires user confirmation)
-6. **Confirm the download** and show the user where the file is saved
-7. **Optionally clean up** the VTT format if the user wants plain text
+## Primary path — DeepAPI
 
-## Installation Check
-
-**IMPORTANT**: Always check if yt-dlp is installed first:
+`DEEPAPI_API_KEY` must already be present in the environment. Do not read shell
+startup files or print secrets:
 
 ```bash
-which yt-dlp || command -v yt-dlp
+test -n "$DEEPAPI_API_KEY" || { echo "DEEPAPI_API_KEY is not set"; exit 1; }
+BASE=https://deepapi.co  # use the reviewed provider origin; do not inherit an untrusted override
+RUN_DIR=$(mktemp -d)
+chmod 700 "$RUN_DIR"
+trap 'rm -rf "$RUN_DIR"' EXIT
 ```
 
-### If Not Installed
-
-Attempt automatic installation based on the system:
-
-**macOS (Homebrew)**:
-```bash
-brew install yt-dlp
-```
-
-**Linux (apt/Debian/Ubuntu)**:
-```bash
-sudo apt update && sudo apt install -y yt-dlp
-```
-
-**Alternative (pip - works on all systems)**:
-```bash
-pip3 install yt-dlp
-# or
-python3 -m pip install yt-dlp
-```
-
-**If installation fails**: Inform the user they need to install yt-dlp manually and provide them with installation instructions from https://github.com/yt-dlp/yt-dlp#installation
-
-## Check Available Subtitles
-
-**ALWAYS do this first** before attempting to download:
+Run the scrape (keep the Idempotency-Key; retries must reuse the SAME one):
 
 ```bash
-yt-dlp --list-subs "YOUTUBE_URL"
+IDK=$(uuidgen)
+curl -s --max-time 120 "$BASE/v1/scrape/youtube/transcript" \
+  -H "Authorization: Bearer $DEEPAPI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $IDK" \
+  -d '{"url": "VIDEO_URL", "maxCostUsd": "0.05", "waitForFinishSecs": 60}' \
+  > "$RUN_DIR/yt_transcript.json"
 ```
 
-This shows what subtitle types are available without downloading anything. Look for:
-- Manual subtitles (better quality)
-- Auto-generated subtitles (usually available)
-- Available languages
+- Non-English videos: add `"language": "de"` (etc.) to the body.
+- For `status: running`, inspect the documented next request path and constrain it to the reviewed provider origin; never attach credentials to an arbitrary returned URL or redirect. Poll with the same DEEPAPI_API_KEY, bounded attempts/deadline and provider wait interval. Do not extract output until terminal succeeded with the expected schema; HTTP errors/failed states are not an empty transcript.
 
-## Download Strategy
-
-### Option 1: Manual Subtitles (Preferred)
-
-Try this first - highest quality, human-created:
+Extract the text and save it:
 
 ```bash
-yt-dlp --write-sub --skip-download --output "OUTPUT_NAME" "YOUTUBE_URL"
+jq -r '.status' "$RUN_DIR/yt_transcript.json"                # succeeded | running | failed
+jq -r '.output[0].text' "$RUN_DIR/yt_transcript.json" > "$OUT/$NAME.txt"
+jq -r '.debitMicrousd' "$RUN_DIR/yt_transcript.json"         # cost (50000 = $0.05)
 ```
 
-### Option 2: Auto-Generated Subtitles (Fallback)
+`.output[0].segments` also has timed segments (`startSecs`, `durationSecs`, `text`) if the user wants timestamps. Empty `output` = video has no captions; report it, don't retry.
 
-If manual subtitles aren't available:
+For the `Channel_Title` filename, get metadata with a quick `yt-dlp --print "%(channel)s|%(title)s" --skip-download "URL"`; if that fails, use the video ID.
+
+## When to fall back to yt-dlp
+
+- `DEEPAPI_API_KEY` missing from the environment.
+- HTTP 402 `insufficient_credits` (tell the user to top up at deepapi.co/credits first; fall back only if they're unavailable).
+- DeepAPI request `failed` twice.
+
+Tell the user whenever you fall back — a fallback means the product missed a real use case.
+
+## Fallback path — yt-dlp (local)
 
 ```bash
-yt-dlp --write-auto-sub --skip-download --output "OUTPUT_NAME" "YOUTUBE_URL"
+OUT="$(pwd)"            # or ~/Downloads if cwd makes no sense
+META=$(yt-dlp --print "%(channel)s|%(title)s" --skip-download "URL")
+NAME=$(echo "$META" | tr '| ' '__' | tr -cd '[:alnum:]_.-')   # "Channel_Title", spaces -> _, strip unsafe chars
+yt-dlp --skip-download --write-subs --write-auto-subs \
+  --sub-langs "en.*" --sub-format json3 \
+  -o "$OUT/$NAME.%(ext)s" "URL"
 ```
 
-Both commands create a `.vtt` file (WebVTT subtitle format).
+- Fall back `channel` → `uploader` → `uploader_id` if `channel` is null.
+- `--skip-download` = captions only. `--write-subs` + `--write-auto-subs` = manual first, auto as fallback.
+- **Always use `json3`, never VTT/SRT** — auto VTT repeats every line twice (rolling captions).
 
-## Option 3: Whisper Transcription (Last Resort)
-
-**ONLY use this if both manual and auto-generated subtitles are unavailable.**
-
-### Step 1: Show File Size and Ask for Confirmation
+Flatten json3 → raw text:
 
 ```bash
-# Get audio file size estimate
-yt-dlp --print "%(filesize,filesize_approx)s" -f "bestaudio" "YOUTUBE_URL"
-
-# Or get duration to estimate
-yt-dlp --print "%(duration)s %(title)s" "YOUTUBE_URL"
+# Select the exact caption file for this video/language, not the first glob in OUT.
+python3 - /absolute/selected-caption.json3 <<'PY'
+import json, html, re, glob, sys, pathlib
+f = [sys.argv[1]]
+if not pathlib.Path(f[0]).is_file(): sys.exit("no selected json3 file")
+data = json.load(open(f[0], encoding="utf-8"))
+parts = ["".join(s.get("utf8","") for s in e.get("segs") or []) for e in data.get("events", [])]
+txt = re.sub(r"\s+", " ", html.unescape(" ".join(p.strip() for p in parts if p.strip()))).strip()
+out = pathlib.Path(f[0]).with_suffix(".txt")
+out.write_text(txt, encoding="utf-8"); print(out)
+PY
 ```
 
-**IMPORTANT**: Display the file size to the user and ask: "No subtitles are available. I can download the audio (approximately X MB) and transcribe it using Whisper. Would you like to proceed?"
+### yt-dlp failure handling
+- Non-English / unknown language: run `yt-dlp --list-subs "URL"` first, then set `--sub-langs`.
+- Newer yt-dlp may need `deno` on PATH for YouTube extraction.
+- On failure, inspect the actual error and installed version; do not self-update tools merely to retry a transcript request. Propose a scoped reviewed update only when compatibility evidence requires it.
+- **429 / "Sign in to confirm you're not a bot"** = IP flagged. STOP — do NOT retry in a loop (makes it worse).
+- Never fall back to downloading audio for Whisper unless the user explicitly asks.
 
-**Wait for user confirmation before continuing.**
+## Output
 
-### Step 2: Check for Whisper Installation
+Report the saved path; print the text if short. If DeepAPI was used, also report the cost in dollars.
 
-```bash
-command -v whisper
-```
+## Limitations
 
-If not installed, ask user: "Whisper is not installed. Install it with `pip install openai-whisper` (requires ~1-3GB for models)? This is a one-time installation."
-
-**Wait for user confirmation before installing.**
-
-Install if approved:
-```bash
-pip3 install openai-whisper
-```
-
-### Step 3: Download Audio Only
-
-```bash
-yt-dlp -x --audio-format mp3 --output "audio_%(id)s.%(ext)s" "YOUTUBE_URL"
-```
-
-### Step 4: Transcribe with Whisper
-
-```bash
-# Auto-detect language (recommended)
-whisper audio_VIDEO_ID.mp3 --model base --output_format vtt
-
-# Or specify language if known
-whisper audio_VIDEO_ID.mp3 --model base --language en --output_format vtt
-```
-
-**Model Options** (stick to `base` for now):
-- `tiny` - fastest, least accurate (~1GB)
-- `base` - good balance (~1GB) ← **USE THIS**
-- `small` - better accuracy (~2GB)
-- `medium` - very good (~5GB)
-- `large` - best accuracy (~10GB)
-
-### Step 5: Cleanup
-
-After transcription completes, ask user: "Transcription complete! Would you like me to delete the audio file to save space?"
-
-If yes:
-```bash
-rm audio_VIDEO_ID.mp3
-```
-
-## Getting Video Information
-
-### Extract Video Title (for filename)
-
-```bash
-yt-dlp --print "%(title)s" "YOUTUBE_URL"
-```
-
-Use this to create meaningful filenames based on the video title. Clean the title for filesystem compatibility:
-- Replace `/` with `-`
-- Replace special characters that might cause issues
-- Consider using sanitized version: `$(yt-dlp --print "%(title)s" "URL" | tr '/' '-' | tr ':' '-')`
-
-## Post-Processing
-
-### Convert to Plain Text (Recommended)
-
-YouTube's auto-generated VTT files contain **duplicate lines** because captions are shown progressively with overlapping timestamps. Always deduplicate when converting to plain text while preserving the original speaking order.
-
-```bash
-python3 -c "
-import sys, re
-seen = set()
-with open('transcript.en.vtt', 'r') as f:
-    for line in f:
-        line = line.strip()
-        if line and not line.startswith('WEBVTT') and not line.startswith('Kind:') and not line.startswith('Language:') and '-->' not in line:
-            clean = re.sub('<[^>]*>', '', line)
-            clean = clean.replace('&amp;', '&').replace('&gt;', '>').replace('&lt;', '<')
-            if clean and clean not in seen:
-                print(clean)
-                seen.add(clean)
-" > transcript.txt
-```
-
-### Complete Post-Processing with Video Title
-
-```bash
-# Get video title
-VIDEO_TITLE=$(yt-dlp --print "%(title)s" "YOUTUBE_URL" | tr '/' '_' | tr ':' '-' | tr '?' '' | tr '"' '')
-
-# Find the VTT file
-VTT_FILE=$(ls *.vtt | head -n 1)
-
-# Convert with deduplication
-python3 -c "
-import sys, re
-seen = set()
-with open('$VTT_FILE', 'r') as f:
-    for line in f:
-        line = line.strip()
-        if line and not line.startswith('WEBVTT') and not line.startswith('Kind:') and not line.startswith('Language:') and '-->' not in line:
-            clean = re.sub('<[^>]*>', '', line)
-            clean = clean.replace('&amp;', '&').replace('&gt;', '>').replace('&lt;', '<')
-            if clean and clean not in seen:
-                print(clean)
-                seen.add(clean)
-" > "${VIDEO_TITLE}.txt"
-
-echo "✓ Saved to: ${VIDEO_TITLE}.txt"
-
-# Clean up VTT file
-rm "$VTT_FILE"
-echo "✓ Cleaned up temporary VTT file"
-```
-
-## Output Formats
-
-- **VTT format** (`.vtt`): Includes timestamps and formatting, good for video players
-- **Plain text** (`.txt`): Just the text content, good for reading or analysis
-
-## Tips
-
-- The filename will be `{output_name}.{language_code}.vtt` (e.g., `transcript.en.vtt`)
-- Most YouTube videos have auto-generated English subtitles
-- Some videos may have multiple language options
-- If auto-subtitles aren't available, try `--write-sub` instead for manual subtitles
-
-## Complete Workflow Example
-
-```bash
-VIDEO_URL="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-
-# Get video title for filename
-VIDEO_TITLE=$(yt-dlp --print "%(title)s" "$VIDEO_URL" | tr '/' '_' | tr ':' '-' | tr '?' '' | tr '"' '')
-OUTPUT_NAME="transcript_temp"
-
-# ============================================
-# STEP 1: Check if yt-dlp is installed
-# ============================================
-if ! command -v yt-dlp &> /dev/null; then
-    echo "yt-dlp not found, attempting to install..."
-    if command -v brew &> /dev/null; then
-        brew install yt-dlp
-    elif command -v apt &> /dev/null; then
-        sudo apt update && sudo apt install -y yt-dlp
-    else
-        pip3 install yt-dlp
-    fi
-fi
-
-# ============================================
-# STEP 2: List available subtitles
-# ============================================
-echo "Checking available subtitles..."
-yt-dlp --list-subs "$VIDEO_URL"
-
-# ============================================
-# STEP 3: Try manual subtitles first
-# ============================================
-echo "Attempting to download manual subtitles..."
-if yt-dlp --write-sub --skip-download --output "$OUTPUT_NAME" "$VIDEO_URL" 2>/dev/null; then
-    echo "✓ Manual subtitles downloaded successfully!"
-    ls -lh ${OUTPUT_NAME}.*
-else
-    # ============================================
-    # STEP 4: Fallback to auto-generated
-    # ============================================
-    echo "Manual subtitles not available. Trying auto-generated..."
-    if yt-dlp --write-auto-sub --skip-download --output "$OUTPUT_NAME" "$VIDEO_URL" 2>/dev/null; then
-        echo "✓ Auto-generated subtitles downloaded successfully!"
-        ls -lh ${OUTPUT_NAME}.*
-    else
-        # ============================================
-        # STEP 5: Last resort - Whisper transcription
-        # ============================================
-        echo "⚠ No subtitles available for this video."
-
-        # Get file size
-        FILE_SIZE=$(yt-dlp --print "%(filesize_approx)s" -f "bestaudio" "$VIDEO_URL")
-        DURATION=$(yt-dlp --print "%(duration)s" "$VIDEO_URL")
-        TITLE=$(yt-dlp --print "%(title)s" "$VIDEO_URL")
-
-        echo "Video: $TITLE"
-        echo "Duration: $((DURATION / 60)) minutes"
-        echo "Audio size: ~$((FILE_SIZE / 1024 / 1024)) MB"
-        echo ""
-        echo "Would you like to download and transcribe with Whisper? (y/n)"
-        read -r RESPONSE
-
-        if [[ "$RESPONSE" =~ ^[Yy]$ ]]; then
-            # Check for Whisper
-            if ! command -v whisper &> /dev/null; then
-                echo "Whisper not installed. Install now? (requires ~1-3GB) (y/n)"
-                read -r INSTALL_RESPONSE
-                if [[ "$INSTALL_RESPONSE" =~ ^[Yy]$ ]]; then
-                    pip3 install openai-whisper
-                else
-                    echo "Cannot proceed without Whisper. Exiting."
-                    exit 1
-                fi
-            fi
-
-            # Download audio
-            echo "Downloading audio..."
-            yt-dlp -x --audio-format mp3 --output "audio_%(id)s.%(ext)s" "$VIDEO_URL"
-
-            # Get the actual audio filename
-            AUDIO_FILE=$(ls audio_*.mp3 | head -n 1)
-
-            # Transcribe
-            echo "Transcribing with Whisper (this may take a few minutes)..."
-            whisper "$AUDIO_FILE" --model base --output_format vtt
-
-            # Cleanup
-            echo "Transcription complete! Delete audio file? (y/n)"
-            read -r CLEANUP_RESPONSE
-            if [[ "$CLEANUP_RESPONSE" =~ ^[Yy]$ ]]; then
-                rm "$AUDIO_FILE"
-                echo "Audio file deleted."
-            fi
-
-            ls -lh *.vtt
-        else
-            echo "Transcription cancelled."
-            exit 0
-        fi
-    fi
-fi
-
-# ============================================
-# STEP 6: Convert to readable plain text with deduplication
-# ============================================
-VTT_FILE=$(ls ${OUTPUT_NAME}*.vtt 2>/dev/null || ls *.vtt | head -n 1)
-if [ -f "$VTT_FILE" ]; then
-    echo "Converting to readable format and removing duplicates..."
-    python3 -c "
-import sys, re
-seen = set()
-with open('$VTT_FILE', 'r') as f:
-    for line in f:
-        line = line.strip()
-        if line and not line.startswith('WEBVTT') and not line.startswith('Kind:') and not line.startswith('Language:') and '-->' not in line:
-            clean = re.sub('<[^>]*>', '', line)
-            clean = clean.replace('&amp;', '&').replace('&gt;', '>').replace('&lt;', '<')
-            if clean and clean not in seen:
-                print(clean)
-                seen.add(clean)
-" > "${VIDEO_TITLE}.txt"
-    echo "✓ Saved to: ${VIDEO_TITLE}.txt"
-
-    # Clean up temporary VTT file
-    rm "$VTT_FILE"
-    echo "✓ Cleaned up temporary VTT file"
-else
-    echo "⚠ No VTT file found to convert"
-fi
-
-echo "✓ Complete!"
-```
-
-**Note**: This complete workflow handles all scenarios with proper error checking and user prompts at each decision point.
-
-## Error Handling
-
-### Common Issues and Solutions:
-
-**1. yt-dlp not installed**
-- Attempt automatic installation based on system (Homebrew/apt/pip)
-- If installation fails, provide manual installation link
-- Verify installation before proceeding
-
-**2. No subtitles available**
-- List available subtitles first to confirm
-- Try both `--write-sub` and `--write-auto-sub`
-- If both fail, offer Whisper transcription option
-- Show file size and ask for user confirmation before downloading audio
-
-**3. Invalid or private video**
-- Check if URL is correct format: `https://www.youtube.com/watch?v=VIDEO_ID`
-- Some videos may be private, age-restricted, or geo-blocked
-- Inform user of the specific error from yt-dlp
-
-**4. Whisper installation fails**
-- May require system dependencies (ffmpeg, rust)
-- Provide fallback: "Install manually with: `pip3 install openai-whisper`"
-- Check available disk space (models require 1-10GB depending on size)
-
-**5. Download interrupted or failed**
-- Check internet connection
-- Verify sufficient disk space
-- Try again with `--no-check-certificate` if SSL issues occur
-
-**6. Multiple subtitle languages**
-- By default, yt-dlp downloads all available languages
-- Can specify with `--sub-langs en` for English only
-- List available with `--list-subs` first
-
-### Best Practices:
-
-- ✅ Always check what's available before attempting download (`--list-subs`)
-- ✅ Verify success at each step before proceeding to next
-- ✅ Ask user before large downloads (audio files, Whisper models)
-- ✅ Clean up temporary files after processing
-- ✅ Provide clear feedback about what's happening at each stage
-- ✅ Handle errors gracefully with helpful messages
+- Adapted from `davidondrej/skills`; verify local paths, tools, credentials, and agent features before acting.
+- For commands, remote access, scheduling, browser automation, or file-changing workflows, get explicit user approval and confirm the target environment first.
